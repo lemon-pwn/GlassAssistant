@@ -1,14 +1,16 @@
-# 玻璃助手
+# Glass Assistant
 
-Glass Assistant 2.0.0（构建 32）是用于管理第三方应用液态玻璃界面配置的 iOS 工具，基于 [WCDuoGlass](https://github.com/PIE-xu/WCDuoGlass) 开发。
+English | [简体中文](README.zh-CN.md)
 
-支持 QQ、哔哩哔哩国内版与国际版、TikTok、Instagram、Facebook、WeChat、X、京东、微博和淘宝。各模块独立管理配置、备份与恢复。具体可用效果取决于 iOS、设备和目标应用的实现。
+Glass Assistant 2.0.0 (build 32) is an iOS utility for managing Liquid Glass interface settings in supported third-party apps. It is based on [WCDuoGlass](https://github.com/PIE-xu/WCDuoGlass).
 
-界面提供简体中文、繁体中文、英语、日语和韩语，默认跟随系统，不匹配时使用英语。首页右上角的设置按钮可以手动切换语言，选择会立即生效并保存。2.0.0 包含功能标签和列表文字的语言刷新修复。
+Supported apps include QQ, Bilibili (mainland China and international editions), TikTok, Instagram, Facebook, WeChat, X, JD.com, Weibo, and Taobao. Each app module manages its own settings, backups, and restoration. Feature availability and appearance depend on the iOS version, device, and target app.
 
-当前工程最低支持 iOS 26.0。安装后先从后台完全退出目标应用，再打开助手选择对应模块、账号或配置，完成设置后重新打开目标应用。首次使用需等待使用提示倒计时结束并确认。
+The interface supports Simplified Chinese, Traditional Chinese, English, Japanese, and Korean. It follows your system language preferences by default and falls back to English when none of the supported languages match. Use the settings button in the upper-right corner of the home screen to select a language manually. Changes take effect immediately and are saved for future launches. Version 2.0.0 includes fixes for feature badges and list text that previously retained the old language.
 
-开发需要 macOS、完整 Xcode、iOS 26 或更新 SDK，以及 [XcodeGen](https://github.com/yonaskolb/XcodeGen)。
+The current app requires **iOS 26.0 or later**. Before making changes, fully close the target app from the app switcher. Open Glass Assistant, select the relevant app module and account or configuration, apply your settings, then reopen the target app. On first launch, wait for the usage notice countdown to finish before confirming it.
+
+To build the project, you need macOS, a full Xcode installation with the iOS 26 SDK or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
 git clone https://github.com/ssdsl0126/GlassAssistant.git
@@ -17,17 +19,17 @@ xcodegen generate
 open QQGlassHelper.xcodeproj
 ```
 
-在 Xcode 中为自己的设备配置签名团队和应用标识。仓库不包含证书、私钥或描述文件。跨应用访问使用 worse_query 与 hotd0g，实际可用性取决于系统版本、签名和设备状态。使用 worse_query 时需保留 App Groups 权限，相关模板见 `QQGlassHelper.entitlements`。覆盖升级时沿用原签名身份和应用标识，以便迁移原有数据与备份。
+Configure your own signing team and bundle identifier in Xcode. This repository contains no signing certificates, private keys, or provisioning profiles. Cross-app access uses worse_query and hotd0g, whose availability depends on the system version, signing configuration, and device state. The worse_query route requires the App Groups entitlement. Its template is provided in `QQGlassHelper.entitlements`. When upgrading an existing installation, keep the same signing identity and bundle identifier to retain access to its data and backups.
 
-运行以下命令可在本地生成供侧载工具重签的 IPA。输出默认位于 `dist/GlassAssistant-2.0.0.ipa`，不会上传到 GitHub。
+Run the following command to generate a local IPA for re-signing with a sideloading tool. The default output is `dist/GlassAssistant-2.0.0.ipa`.
 
 ```sh
 ./build.sh
 ```
 
-`QQGLASS_BUILD_ROOT` 可指定构建目录，`QQGLASS_IPA_OUTPUT` 可指定 IPA 输出路径。本仓库不提供 IPA 或 GitHub Releases。
+Set `QQGLASS_BUILD_ROOT` to override the build directory, or `QQGLASS_IPA_OUTPUT` to override the output IPA path. Building locally does not upload anything to GitHub. This repository does not provide IPA downloads or GitHub Releases.
 
-本地测试使用临时配置和授权接口替身。语言渲染测试使用 macOS 原生 SwiftUI 主机视图，连续切换五种语言，不启动 iOS 模拟器，也不操作手机。
+The local tests use temporary fixtures and stand-ins for the authorization interfaces. The language rendering test uses a native macOS SwiftUI host view to switch through all five languages. It does not start an iOS simulator or operate a phone.
 
 ```sh
 ./test.sh
@@ -35,16 +37,16 @@ open QQGlassHelper.xcodeproj
 ./test-localization-rendering.sh
 ```
 
-| 路径 | 内容 |
+| Path | Contents |
 | --- | --- |
-| `Sources/` | SwiftUI 界面、状态模型、配置读写与访问适配 |
-| `Sources/Upstream/` | 保留来源声明的上游代码 |
-| `Sources/Vendor/Zstd/` | Zstandard 及其 BSD 许可证 |
-| `Resources/Localization/` | 五种语言的界面与显示名称资源 |
-| `Assets.xcassets/`、`Resources/` | 构建所需的图标、动画与资源清单 |
-| `Tests/` | 配置事务、恢复、格式兼容及语言切换测试 |
-| `project.yml` | XcodeGen 工程定义 |
-| `docs/IMPLEMENTATION.md` | 模块实现及历史验证记录 |
-| `UpstreamManifest.json` | 上游来源、版本和文件摘要 |
+| `Sources/` | SwiftUI views, state models, configuration handling, and access adapters |
+| `Sources/Upstream/` | Upstream code with its original attribution notices |
+| `Sources/Vendor/Zstd/` | Zstandard and its BSD license |
+| `Resources/Localization/` | Interface strings and app display names for all five languages |
+| `Assets.xcassets/`, `Resources/` | Icons, animations, and resource manifests needed to build the app |
+| `Tests/` | Configuration transactions, restoration, format compatibility, and language switching tests |
+| `project.yml` | XcodeGen project definition |
+| [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) | Implementation details and historical verification notes, in Simplified Chinese |
+| `UpstreamManifest.json` | Upstream sources, versions, and file hashes |
 
-完整工程沿用 **GPL-3.0-or-later**，许可证全文见 [LICENSE](LICENSE)。上游及第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。第三方图标、动画及商标的相关权利仍归各自权利人，不因仓库的代码许可而重新授权。
+The complete project is distributed under **GPL-3.0-or-later**. See [LICENSE](LICENSE) for the full license text and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for upstream and third-party attribution. The attribution document is currently in Simplified Chinese. Third-party icons, animations, and trademarks remain the property of their respective rights holders and are not relicensed under the project's code license.
