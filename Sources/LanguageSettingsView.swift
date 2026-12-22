@@ -24,6 +24,12 @@ struct LanguageSettingsView: View {
                     Text(GL("默认跟随系统语言。手动选择后立即生效，并在下次启动时保留。"))
                 }
                 Section {
+                    NavigationLink {
+                        DiagnosticAppPicker()
+                    } label: {
+                        Label(GL("导出诊断文件"), systemImage: "doc.zipper")
+                    }
+                    .accessibilityIdentifier("allAppDiagnostics")
                     LabeledContent(GL("关于"), value: GL("玻璃助手"))
                 }
             }

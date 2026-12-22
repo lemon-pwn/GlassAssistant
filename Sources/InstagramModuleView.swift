@@ -40,6 +40,9 @@ struct InstagramModuleView: View {
         .background(GlassBackground(tint: tint)).navigationTitle("Instagram").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                DiagnosticExportButton(request: DiagnosticRequest(app: .instagram, selectedAccount: model.selectedAccount, operationLog: model.log + "\n" + model.error), disabled: model.busy)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button { showLog = true } label: { Image(systemName: "text.alignleft") }.accessibilityLabel(GL("操作日志"))
             }
             ToolbarItem(placement: .topBarTrailing) {

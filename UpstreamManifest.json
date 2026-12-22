@@ -20,7 +20,7 @@
     },
     "WCSandbox.m": {
       "upstream_sha256": "9da3a7add5b30c7397b24cd508f60faf09d8f008d1b77e4f7c13c8a74ea47e85",
-      "project_sha256": "28bfe385fb682714a2025da252db742740132f935161bfcb075779282d9d46ad",
+      "project_sha256": "4c54f111cf3c9f9859706f569370bbc00d4aa17e9aa0b3fc1b9563ce490356fd",
       "unchanged": false
     },
     "ExptStore.h": {
@@ -30,7 +30,7 @@
     },
     "ExptStore.m": {
       "upstream_sha256": "3c4143e1f515b2bbc4e8a5216046ccac563b626fe9cc0d6c9c9091f427132485",
-      "project_sha256": "d04375b1df3e168f0368399edaa4b01d4871981b500de2054ddb1fb079806104",
+      "project_sha256": "aa4045888ff163c92ae487778ea2ee05d9c0a7ba345a1e1f5475a066ac3d602e",
       "unchanged": false
     },
     "ExptInsert.h": {
@@ -40,7 +40,7 @@
     },
     "ExptInsert.m": {
       "upstream_sha256": "3bd742f265ed5f92b54b272cba50e5a08e7f605d0c26545504830f15606ec9b5",
-      "project_sha256": "9c06981857f9923321f9743ab73891001cd09f45a91ba99b1149efe68f956da5",
+      "project_sha256": "3b8c3cf7c036709fa78b975693901d8b768502596518b02de425f5be30e92cb4",
       "unchanged": false
     },
     "PBWire.h": {
@@ -50,8 +50,8 @@
     },
     "PBWire.m": {
       "upstream_sha256": "6f8814033506e0d9eec4edf7bce40141aa7d3dad5a75683f623868d3f9896311",
-      "project_sha256": "25be4fb31aa38ef5b4a8635249ab3934747c956dcc09d0ab94da34f5b04ff796",
-      "unchanged": false
+      "project_sha256": "6f8814033506e0d9eec4edf7bce40141aa7d3dad5a75683f623868d3f9896311",
+      "unchanged": true
     }
   },
   "hotdog": {
@@ -68,7 +68,7 @@
       },
       "WQHotdog.m": {
         "upstream_sha256": "707bd811ae42e4c62dada416743ad2d6f5d4472d95614af9949f957479702993",
-        "project_sha256": "b86a3a59bb7c9e9c78e852c4a4e0d0f7ca3d24f5414745dc1ca91bc391ef89c9",
+        "project_sha256": "210886f7f97bfd49faa818379ad8edf5ad839f32b3b7f92fbd139bfc96fe59b0",
         "unchanged": false
       }
     },
@@ -86,8 +86,7 @@
     "微信业务写入为新开关分配独立实验编号，共享条目先拆出，恢复时保留其他实验。",
     "修正微信业务备份同秒覆盖、写失败回滚及诊断格式字符串。",
     "微博实验键和 AB 文件布局来自作者 QQ1828848182 的仓库 https://github.com/QQ1828848182/WBDuoGlass 提交 bf63d63ebb47c8da17c17ec6e297ad12c2f16952（GPL-3.0）。未引入其访问实现。",
-    "修复 inode 发现被助手备份路径中的 Bundle ID 污染：仅接受数据容器根下的标准应用偏好文件，排除自身容器和容器子目录；授权及漏洞实现保持原样。",
-    "2.0.0 的用户可见提示接入五语本地化，访问、配置和事务处理实现保持不变；语言列表刷新修复限于界面。"
+    "修复 inode 发现被助手备份路径中的 Bundle ID 污染：仅接受数据容器根下的标准应用偏好文件，排除自身容器和容器子目录；授权及漏洞实现保持原样。"
   ],
   "zstandard": {
     "repository": "https://github.com/facebook/zstd",

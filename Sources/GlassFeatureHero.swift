@@ -10,7 +10,10 @@ struct GlassFeatureHero: View {
     let items: [(String, String)]
     var body: some View {
         VStack(spacing: 14) {
-            NativeAppIcon(name: icon, size: 82).shadow(color: tint.opacity(0.12), radius: 18, y: 8)
+            if icon.isEmpty {
+                Image(systemName: "bubble.left.and.bubble.right.fill").font(.system(size: 45)).foregroundStyle(tint)
+                    .frame(width: 82, height: 82).background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 20))
+            } else { NativeAppIcon(name: icon, size: 82).shadow(color: tint.opacity(0.12), radius: 18, y: 8) }
             VStack(spacing: 6) {
                 Text(title).font(.system(size: 29, weight: .bold, design: .rounded))
                 Text(subtitle).font(.subheadline).foregroundStyle(.secondary)

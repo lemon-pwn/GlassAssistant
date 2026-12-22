@@ -61,6 +61,9 @@ struct WeiboModuleView: View {
         .navigationTitle(GL("微博")).navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                DiagnosticExportButton(request: DiagnosticRequest(app: .weibo, operationLog: model.log + "\n" + (model.error ?? "")), disabled: model.busy)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button { showLog = true } label: { Image(systemName: "text.alignleft") }.accessibilityLabel(GL("微博操作日志"))
             }
             ToolbarItem(placement: .topBarTrailing) {

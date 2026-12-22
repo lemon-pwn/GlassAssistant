@@ -50,7 +50,7 @@ struct TikTokPlaceholderTests {
         func markPlaceholder() { exec("INSERT OR REPLACE INTO UNIFYTABLE VALUES('com.aweme.AWEStorage.foundation','com.aweme.TTKLibraCommonManager.groupData',0,NULL);") }
         func unrelatedFingerprint() -> SHA256.Digest {
             var statement: OpaquePointer?
-            precondition(sqlite3_prepare_v2(db, "SELECT DOMAIN,KEY,TYPE,DATA FROM UNIFYTABLE WHERE KEY!='com.aweme.abtestManager.persistDataKey' ORDER BY DOMAIN,KEY", -1, &statement, nil) == SQLITE_OK)
+            precondition(sqlite3_prepare_v2(db, "SELECT DOMAIN,KEY,TYPE,DATA FROM UNIFYTABLE WHERE KEY NOT IN ('com.aweme.abtestManager.persistDataKey','aweme.snssdk.com.v1.settings') ORDER BY DOMAIN,KEY", -1, &statement, nil) == SQLITE_OK)
             defer { sqlite3_finalize(statement) }
             var hash = SHA256()
             while sqlite3_step(statement) == SQLITE_ROW {
@@ -66,6 +66,7 @@ struct TikTokPlaceholderTests {
         }
         markPlaceholder()
         setBlob(fixture, key: TikTokGlassStore.startupKey)
+        setBlob(fixture, key: TikTokGlassStore.settingsKey)
         exec("INSERT INTO UNIFYTABLE VALUES('other','untouched',42,X'010203');")
         let group = "ttk_tabbar_liquid_glass_config", main = "ttk_tabbar_liquid_glass_enabled"
         let chunk = try TikTokCodec.encodeChunk([group: [main: false, "unrelated": "keep"], "later": "preserve"])

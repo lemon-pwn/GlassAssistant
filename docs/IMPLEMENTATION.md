@@ -79,13 +79,15 @@
 - 已在 SE2（iPhone12,8）、iOS 26.0.1、X 12.49 build 12 验收；不需要长期 Frida 注入。
 - 主开关为 `ios_liquid_glass_redesign_enabled`；第二条件是 `dummy_test1` 的特定字符串值，并非布尔值。
 - 账号文件位于 `Documents/com.twitter.TFSFeatureSwitches.config/app.featureswitches.4.<账号标识>`，属于 NSKeyedArchiver 归档。
-- 管理该账号 `overrideConfig.values` 中的四个目标键，保留服务器配置和其他覆盖项。12.53（Build 29）新增高亮适配：`ios_liquid_glass_tab_bar_no_highlights_enabled=false`，`ios_liquid_glass_tab_bar_highlights_setting_enabled=true`，两项均显式写入布尔覆盖。
-- 当前登录账号由偏好文件的 `currentAccountID` 确认。只为当前账号更新 `Library/Preferences/com.atebits.Tweetie2.plist` 中的 `T1LiquidGlassRedesignPersistedGate`，并将 `LiquidGlassTabBarHighlightsEnabled` 设为布尔 true；预设其他账号保持整个偏好文件字节不变。
-- 开启、关闭及原始设置恢复独立实现；关闭时将主开关设为 false，并将第二条件、新增高亮灰度与本地高亮偏好恢复到修改前的值。恢复按钮还原四个原始覆盖项及对应本地键；原本不存在的键会删除。
-- X 备份独立保存于 `Documents/Backups/X`。每次写入前备份、写前检查并发变化、写后回读，第二文件失败则回滚两文件。
+- 管理该账号 `overrideConfig.values` 中的七个布尔键及原有兼容字符串，保留服务器配置和其他覆盖项。七个布尔项开启时都显式覆盖为 true，包括主开关、`ios_liquid_glass_redesign_quick_composer_enabled`、`ios_liquid_glass_post_zoom_enabled`、`ios_liquid_glass_coverage_scroll_steps_enabled`、`ios_jetfuel_liquid_glass_enabled` 和下面两项官方高光入口条件。
+- 12.53（Build 29）的官方高光入口要求 `ios_liquid_glass_tab_bar_no_highlights_enabled=true` 和 `ios_liquid_glass_tab_bar_highlights_setting_enabled=true`。旧方案第一项为 false 时可强制显示高光，却会隐藏设置入口。当前方案交给本机偏好管理实际高光。
+- 当前登录账号由偏好文件的 `currentAccountID` 确认。只为当前账号更新 `Library/Preferences/com.atebits.Tweetie2.plist` 中的 `T1LiquidGlassRedesignPersistedGate`。首次为当前账号操作、从关闭状态开启或本机偏好缺失时，将 `LiquidGlassTabBarHighlightsEnabled` 初始化为布尔 true；补齐已开启的配置时保留记录过的用户选择。预设其他账号保持整个偏好文件字节不变。
+- `enabled` 保留原有主开关和兼容字符串的判断。`configurationReady` 另外要求七项布尔覆盖及兼容字符串全部就绪。高光入口状态与本机高光开关分别报告，用户在 X 中关闭高光不会误报配置待补齐。刷新只读。
+- 开启、关闭及原始设置恢复独立实现；关闭时将主开关设为 false，并将其他七个目标覆盖和本地高光偏好恢复到修改前的值。恢复按钮还原八个原始覆盖项及对应本地键；原本不存在的键会删除。
+- X 备份独立保存于 `Documents/Backups/X`。主开关与兼容字符串使用 `archive`，高光两项使用 `highlightsArchive`，四项扩展使用 `extensionsArchive`。升级旧备份时，首次手动操作才捕获此前未管理字段的当前归档；检测不迁移。直接恢复旧备份时同样保留此前未管理字段的现值。每次写入前备份、写前检查并发变化、写后回读，第二文件失败则回滚两文件。重复开启配置完整的账号保持归档和偏好字节不变。
 - 已解除 X App 版本白名单；归档格式校验、账号隔离和恢复保持不变。实际渲染取决于对应版本原生实现。
 - 本机已将工具编码器生成的真实归档写回 X，撤掉 Frida 后冷启动显示玻璃底栏。手机验收验证的是 X 的文件方案；新版工具的跨沙盒授权仍使用先前已验证的上游公开接口。
-- 12.53（Build 29）的高亮字段及本地设置来自用户提供的 SE2 沙盒实测，已确认拖动时透镜位移、拉伸、松手回弹及冷启动保留。此次工程接入使用离线事务和官方解档测试验证，不重复修改 SE2 上已验证的配置；未宣称服务端长期刷新及后续升级始终保留。
+- 12.53（Build 29）已观察到拖动高光、首页导航收成两个圆钮、聊天按钮图标变化和快捷回复。官方高光入口条件来自当前安装包的 `isTabBarHighlightsSettingAvailable(featureSwitches:)` 与 `tabBarSelectionStyle(featureSwitches:)` 分支核对。入口两项 true 已在 SE2 沙盒写入并冷启动读回，尚未完成外观页面的开关往返验收。未逐帧确认宣传片中的加号横向拉伸，也未单独证明四项扩展各自的视觉因果。此次工程改动使用离线事务、解档测试和 iOS 编译验证，不自动操作手机，也不保证服务端刷新和未来升级始终保留。
 
 ## 京东 16.2.0
 

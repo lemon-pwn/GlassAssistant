@@ -39,6 +39,19 @@ final class TikTokAppModel: ObservableObject {
         }
     }
     func setEnabled(_ value: Bool) async { await change(.setEnabled(value)) }
+    func setAntiReset(_ value: Bool) async {
+        guard canOperate, let root = snapshot?.container else { return }
+        busy = true; defer { busy = false }; error = ""; message = ""
+        let reply = await GlassWorker.shared.run {
+            let store = TikTokGlassStore()
+            do {
+                let text = try store.setAntiReset(container: root, enabled: value)
+                return TikTokReply(snapshot: try store.inspect(container: root), message: text)
+            }
+            catch { return TikTokReply(snapshot: try? store.inspect(container: root), error: error.localizedDescription) }
+        }
+        apply(reply); append(reply.message); append(reply.error)
+    }
     func restoreOriginal() async { await change(.restore) }
     private func change(_ operation: TikTokGlassStore.Operation) async {
         guard canOperate, let root = snapshot?.container else { return }

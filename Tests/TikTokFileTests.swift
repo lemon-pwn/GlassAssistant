@@ -57,6 +57,7 @@ struct TikTokFileTests {
         }
         let startupFixture = getBlob(TikTokGlassStore.startupKey)
         let startupPrefix = startupFixture.starts(with: Data("bplist00".utf8)) ? 8 : 6
+        setBlob(startupFixture, key: TikTokGlassStore.settingsKey)
         exec("INSERT INTO UNIFYTABLE VALUES('other','unrelated',3,X'010203');")
         func otherRecordsFingerprint() -> SHA256.Digest {
             var st: OpaquePointer?
@@ -64,7 +65,7 @@ struct TikTokFileTests {
             defer { sqlite3_finalize(st) }
             var hash = SHA256()
             while sqlite3_step(st) == SQLITE_ROW {
-                let isTarget = String(cString: sqlite3_column_text(st, 0)) == "com.aweme.AWEStorage.foundation" && [TikTokGlassStore.groupKey, TikTokGlassStore.startupKey].contains(String(cString: sqlite3_column_text(st, 1)))
+                let isTarget = String(cString: sqlite3_column_text(st, 0)) == "com.aweme.AWEStorage.foundation" && [TikTokGlassStore.groupKey, TikTokGlassStore.startupKey, TikTokGlassStore.settingsKey].contains(String(cString: sqlite3_column_text(st, 1)))
                 for index: Int32 in 0..<4 {
                     var type = sqlite3_column_type(st, index).littleEndian
                     withUnsafeBytes(of: &type) { hash.update(data: Data($0)) }
@@ -102,6 +103,36 @@ struct TikTokFileTests {
         let prefixLength = fixture.starts(with: Data("bplist00".utf8)) ? 8 : 6
         check(getBlob().prefix(prefixLength) == fixture.prefix(prefixLength), "开启保留原始封装格式")
         check(state.encoding == (startupPrefix == 8 ? "bplist" : "ttzip-zstd"), "状态准确报告生效启动快照的编码")
+        check(try TikTokCodec.blobState(getBlob(TikTokGlassStore.settingsKey))["main"] as? Bool == true, "第三条记录同步开启")
+        _ = try store.setAntiReset(container: root.path, enabled: true)
+        check((try store.inspect(container: root.path)).antiReset, "防还原真实状态")
+        let guarded = getBlob(TikTokGlassStore.startupKey)
+        setBlob(startupFixture, key: TikTokGlassStore.startupKey)
+        check(getBlob(TikTokGlassStore.startupKey) == guarded, "防还原拦截 replace")
+        exec("UPDATE UNIFYTABLE SET DATA=X'00' WHERE KEY='com.aweme.abtestManager.persistDataKey'")
+        exec("DELETE FROM UNIFYTABLE WHERE KEY='com.aweme.abtestManager.persistDataKey'")
+        check(getBlob(TikTokGlassStore.startupKey) == guarded, "防还原拦截 update delete")
+        var failedGuard = store; failedGuard.failCommit = true
+        reject { _ = try failedGuard.change(container: root.path, operation: .setEnabled(false)) }
+        check((try store.inspect(container: root.path)).antiReset && getBlob(TikTokGlassStore.startupKey) == guarded, "失败回滚同时恢复触发器")
+        _ = try store.change(container: root.path, operation: .restore)
+        check(!(try store.inspect(container: root.path)).antiReset, "恢复删除触发器")
+        check(try TikTokCodec.blobState(getBlob(TikTokGlassStore.settingsKey))["main"] as? Bool != true, "恢复第三条记录")
+        _ = try store.change(container: root.path, operation: .setEnabled(true))
+        _ = try store.setAntiReset(container: root.path, enabled: true)
+        _ = try store.change(container: root.path, operation: .setEnabled(false))
+        check(!(try store.inspect(container: root.path)).antiReset, "关闭底栏删除触发器")
+        reject { _ = try store.setAntiReset(container: root.path, enabled: true) }
+        _ = try store.change(container: root.path, operation: .setEnabled(true))
+        _ = try store.setAntiReset(container: root.path, enabled: true)
+        _ = try store.setAntiReset(container: root.path, enabled: false)
+        check(!(try store.inspect(container: root.path)).antiReset, "独立关闭防还原")
+        let beforeSettings = getBlob(TikTokGlassStore.settingsKey)
+        var settingsRace = store
+        settingsRace.beforeWrite = { setBlob(startupFixture, key: TikTokGlassStore.settingsKey) }
+        reject { _ = try settingsRace.change(container: root.path, operation: .setEnabled(false)) }
+        check(getBlob(TikTokGlassStore.settingsKey) == startupFixture, "第三条记录并发修改不会被覆盖")
+        setBlob(beforeSettings, key: TikTokGlassStore.settingsKey)
         let enabledBlob = getBlob(), enabledChunk = try Data(contentsOf: chunkURL)
         setBlob(startupFixture, key: TikTokGlassStore.startupKey)
         check(!(try store.inspect(container: root.path)).enabled, "复现旧版主记录已开但启动快照未开，不误报就绪")

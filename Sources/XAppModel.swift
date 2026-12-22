@@ -5,6 +5,9 @@ struct XAccount: Identifiable, Sendable {
     let id: String
     let enabled: Bool
     let highlightsReady: Bool
+    let configurationReady: Bool
+    let highlightsEnabled: Bool
+    let localSettingsReady: Bool
     let active: Bool
     let readable: Bool
     let canRestore: Bool
@@ -15,7 +18,10 @@ struct XAccount: Identifiable, Sendable {
     }
     var detail: String {
         guard enabled else { return active ? GL("当前登录 · 未开启") : GL("未开启") }
-        return (active ? GL("当前登录 · 已开启") : GL("已预设开启")) + (highlightsReady ? GL(" · 含滑动高亮") : GL(" · 高亮待补齐"))
+        let status = active ? GL("当前登录 · 已开启") : GL("已预设开启")
+        guard configurationReady else { return status + GL(" · 灰度待补齐") }
+        guard active else { return status + GL(" · 官方高光入口已配置") }
+        return status + (highlightsEnabled ? GL(" · 高光已开启") : GL(" · 高光已关闭"))
     }
 }
 
@@ -38,6 +44,9 @@ private struct XSnapshot: Sendable {
             guard let id = value["account"] as? String else { return nil }
             return XAccount(id: id, enabled: value["enabled"] as? Bool ?? false,
                             highlightsReady: value["highlightsReady"] as? Bool ?? false,
+                            configurationReady: value["configurationReady"] as? Bool ?? false,
+                            highlightsEnabled: value["highlightsEnabled"] as? Bool ?? false,
+                            localSettingsReady: value["localSettingsReady"] as? Bool ?? false,
                             active: value["active"] as? Bool ?? false, readable: value["readable"] as? Bool ?? false,
                             canRestore: value["canRestore"] as? Bool ?? false, error: value["error"] as? String ?? "")
         }

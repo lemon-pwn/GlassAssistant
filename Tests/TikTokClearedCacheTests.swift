@@ -41,7 +41,7 @@ struct TikTokClearedCacheTests {
         func markPlaceholder() { exec("INSERT OR REPLACE INTO UNIFYTABLE VALUES('com.aweme.AWEStorage.foundation','com.aweme.TTKLibraCommonManager.groupData',0,NULL);") }
         func otherRows() -> SHA256.Digest {
             var statement: OpaquePointer?
-            precondition(sqlite3_prepare_v2(db, "SELECT DOMAIN,KEY,TYPE,DATA FROM UNIFYTABLE WHERE KEY!='com.aweme.abtestManager.persistDataKey' ORDER BY DOMAIN,KEY", -1, &statement, nil) == SQLITE_OK)
+            precondition(sqlite3_prepare_v2(db, "SELECT DOMAIN,KEY,TYPE,DATA FROM UNIFYTABLE WHERE KEY NOT IN ('com.aweme.abtestManager.persistDataKey','aweme.snssdk.com.v1.settings') ORDER BY DOMAIN,KEY", -1, &statement, nil) == SQLITE_OK)
             defer { sqlite3_finalize(statement) }
             var hash = SHA256()
             while sqlite3_step(statement) == SQLITE_ROW {
@@ -55,7 +55,7 @@ struct TikTokClearedCacheTests {
             }
             return hash.finalize()
         }
-        markPlaceholder(); setBlob(enabledFixture)
+        markPlaceholder(); setBlob(enabledFixture); setBlob(enabledFixture, key: TikTokGlassStore.settingsKey)
         exec("INSERT INTO UNIFYTABLE VALUES('other','untouched',3,X'010203');")
         let untouched = otherRows()
         let group = "ttk_tabbar_liquid_glass_config", main = "ttk_tabbar_liquid_glass_enabled"
@@ -116,8 +116,9 @@ struct TikTokClearedCacheTests {
         }
         try metadataData.write(to: metadataURL)
         setBlob(fixture, key: TikTokGlassStore.groupKey)
-        check((try store.inspect(container: root.path)).cacheMode == .inconsistent, "完整 Libra 归档与零索引组合不放宽")
-        reject { _ = try store.change(container: root.path, operation: .setEnabled(false)) }
+        check((try store.inspect(container: root.path)).cacheMode == .cleared, "有归档的零索引组合已在 SE2 确认")
+        _ = try store.change(container: root.path, operation: .setEnabled(false))
+        setBlob(beforeMismatch)
         markPlaceholder()
         let activeChunk = try TikTokCodec.encodeChunk([group: [main: false], "server": "new-server-value"])
         var activeMeta = metadata; activeMeta["sizes"] = [TikTokGlassStore.chunkName: activeChunk.count, "other.chunk": 14]

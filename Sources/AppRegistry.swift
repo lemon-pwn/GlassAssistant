@@ -28,6 +28,7 @@ final class AppRegistry: ObservableObject {
         let tikTok = TikTokAppModel()
         let instagram = InstagramAppModel()
         let facebook = FacebookAppModel()
+        let messenger = MessengerAppModel()
         modules = [
             GlassAppModule(id: "com.tencent.mqq", title: "QQ", subtitle: "熟悉的聊天，轻盈的新样式",
                            symbol: "bubble.left.and.bubble.right.fill", tint: GlassStyle.qqBlue,
@@ -49,6 +50,10 @@ final class AppRegistry: ObservableObject {
                            capabilities: ["系统原生底栏", "本地灰度覆盖"],
                            iconStyle: .asset("FacebookNativeIcon"),
                            makeDestination: { AnyView(FacebookModuleView(model: facebook).tint(FacebookAppModel.tint)) }),
+            GlassAppModule(id: MessengerGlassStore.bundle, title: "Messenger", subtitle: "管理浮动底栏交互覆盖",
+                           symbol: "bubble.left.and.bubble.right.fill", tint: MessengerAppModel.tint,
+                           capabilities: ["本地灰度覆盖", "支持恢复设置"], iconStyle: .symbol,
+                           makeDestination: { AnyView(MessengerModuleView(model: messenger).tint(MessengerAppModel.tint)) }),
             GlassAppModule(id: "com.tencent.xin", title: "WeChat", subtitle: "让日常交流多一点通透",
                            symbol: "bubble.left.and.bubble.right.fill", tint: GlassStyle.weChatGreen,
                            capabilities: ["按账号缓存开启", "Duo 搜索样式"],

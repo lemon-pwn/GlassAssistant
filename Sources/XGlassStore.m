@@ -111,7 +111,11 @@ NSDictionary *XGlassInspect(NSString *container) {
             item[@"readable"]=@(state!=nil);item[@"error"]=state?@"":error.localizedDescription?:GLText(@"账号灰度文件无法解析");
             item[@"active"]=@([prefs[@"currentAccountID"] isEqual:account]);
             BOOL localHighlights=XPreferenceBool(prefs[XHighlightsPreferenceKey]) && [prefs[XHighlightsPreferenceKey] boolValue];
-            item[@"highlightsReady"]=@([state[@"highlightsOverridesReady"] boolValue] && (![item[@"active"] boolValue] || localHighlights));
+            // 入口配置与用户的高光偏好分开报告，关闭官方开关不代表配置缺失。
+            item[@"highlightsReady"]=@([state[@"highlightsOverridesReady"] boolValue]);
+            item[@"highlightsEnabled"]=@([item[@"active"] boolValue] && localHighlights);
+            item[@"localSettingsReady"]=@(![item[@"active"] boolValue] ||
+                (XPreferenceBool(prefs[XHighlightsPreferenceKey]) && [prefs[XGateKey] boolValue]));
             item[@"canRestore"]=@([NSFileManager.defaultManager fileExistsAtPath:XBaseline(root,account)]);
             [accounts addObject:item];if(accounts.count>=200)break;
         }
@@ -157,14 +161,17 @@ static NSDictionary *XChange(NSString *container,NSString *account,BOOL enabled,
             original=[@{@"account":account,@"container":root,@"archive":archive,@"gateExisted":@(prefs[XGateKey]!=nil),@"gateValue":prefs[XGateKey]?:@NO} mutableCopy];
         }
         if(![original[@"account"] isEqual:account] || ![XIdentityRoot(original[@"container"]) isEqual:XIdentityRoot(root)] || ![original[@"archive"] isKindOfClass:NSData.class])return XFailure(GLText(@"X 原始设置备份无效"));
-        // 旧版未管理高亮字段，单独补存它们首次修改前的归档，不覆盖原有两项基线。
+        // 不同批次的字段分别保存首次修改前的归档，不覆盖旧版基线。
         if(!original[@"highlightsArchive"]){original[@"highlightsArchive"]=archive;baselineChanged=YES;}
         if(![original[@"highlightsArchive"] isKindOfClass:NSData.class])return XFailure(GLText(@"X 高亮原始设置备份无效"));
-        for(NSString *key in @[@"archive",@"highlightsArchive"]) {
+        if(!original[@"extensionsArchive"]){original[@"extensionsArchive"]=archive;baselineChanged=YES;}
+        for(NSString *key in @[@"archive",@"highlightsArchive",@"extensionsArchive"]) {
+            if(![original[key] isKindOfClass:NSData.class])return XFailure(GLText(@"X 原始设置备份无效"));
             NSDictionary *baselineState=[XFeatureArchive stateFromData:original[key] error:&error];
             if(!baselineState || ![baselineState[@"account"] isEqual:account])return XFailure(GLText(@"X 原始设置归档与账号不匹配"));
         }
         if(original[@"highlightsPreferenceCaptured"] && !XPreferenceBool(original[@"highlightsPreferenceCaptured"]))return XFailure(GLText(@"X 高亮偏好备份格式无效"));
+        BOOL firstActiveOperation=![original[@"highlightsPreferenceCaptured"] boolValue];
         // 全局偏好只在首次为当前登录账号操作时记录，预设其他账号不占用它的基线。
         if(isActive && ![original[@"highlightsPreferenceCaptured"] boolValue]) {
             original[@"highlightsPreferenceCaptured"]=@YES;
@@ -176,7 +183,7 @@ static NSDictionary *XChange(NSString *container,NSString *account,BOOL enabled,
            (!XPreferenceBool(original[@"highlightsPreferenceExisted"]) || !XPreferenceBool(original[@"highlightsPreferenceValue"])))return XFailure(GLText(@"X 高亮偏好备份值无效"));
         if(baselineChanged && !XSaveRecord(original,baselinePath,&error))return XFailure(GLText(@"无法保存 X 原始设置，已停止修改"));
         NSData *newArchive=nil;
-        if(restore||!enabled)newArchive=[XFeatureArchive restoreData:archive original:original[@"archive"] highlightsOriginal:original[@"highlightsArchive"] error:&error];
+        if(restore||!enabled)newArchive=[XFeatureArchive restoreData:archive original:original[@"archive"] highlightsOriginal:original[@"highlightsArchive"] extensionsOriginal:original[@"extensionsArchive"] error:&error];
         else newArchive=archive;
         if(!restore&&newArchive)newArchive=[XFeatureArchive patchData:newArchive enabled:enabled error:&error];
         if(!newArchive)return XFailure(error.localizedDescription?:GLText(@"X 灰度改写校验失败"));
@@ -186,22 +193,27 @@ static NSDictionary *XChange(NSString *container,NSString *account,BOOL enabled,
             if(restore||!enabled) {
                 if([original[@"highlightsPreferenceExisted"] boolValue])prefs[XHighlightsPreferenceKey]=original[@"highlightsPreferenceValue"];
                 else [prefs removeObjectForKey:XHighlightsPreferenceKey];
-            } else prefs[XHighlightsPreferenceKey]=@YES;
+            } else if(firstActiveOperation || ![state[@"enabled"] boolValue] || !prefs[XHighlightsPreferenceKey]) {
+                // 首次开启初始化为 true，补齐已有配置时保留用户在 X 内的选择。
+                prefs[XHighlightsPreferenceKey]=@YES;
+            }
         }
         NSData *newPrefs=isActive?[NSPropertyListSerialization dataWithPropertyList:prefs format:format options:0 error:&error]:prefData;
         if(!newPrefs)return XFailure(GLText(@"X 启动偏好无法编码"));
+        if([prefs isEqual:[NSPropertyListSerialization propertyListWithData:prefData options:0 format:NULL error:NULL]])newPrefs=prefData;
+        BOOL archiveChanged=![newArchive isEqual:archive],prefsChanged=![newPrefs isEqual:prefData];
         NSString *transaction=[XGlassBackupRoot() stringByAppendingPathComponent:[@"History/" stringByAppendingString:NSUUID.UUID.UUIDString]];
         if(!XSaveRecord(@{@"account":account,@"container":root,@"archive":archive,@"preferences":prefData},[transaction stringByAppendingPathComponent:@"OriginalFiles.plist"],&error))return XFailure(GLText(@"X 操作备份失败"));
         if(![XRead(root,path,&error) isEqual:archive] || ![XRead(root,prefPath,&error) isEqual:prefData])return XFailure(GLText(@"X 正在更新文件，请完全退出后重试"));
-        if(!XWrite(newArchive,path,NO,&error)) {
+        if(archiveChanged&&!XWrite(newArchive,path,NO,&error)) {
             BOOL recovered=XWrite(archive,path,YES,NULL);
             return XFailure(recovered?GLText(@"X 灰度写入失败，已还原原文件"):GLText(@"X 灰度写入失败，请从操作备份恢复"));
         }
-        if(![newPrefs isEqual:prefData]&&!XWrite(newPrefs,prefPath,NO,&error)) {
+        if(prefsChanged&&!XWrite(newPrefs,prefPath,NO,&error)) {
             BOOL first=XWrite(archive,path,YES,NULL),second=XWrite(prefData,prefPath,YES,NULL);
             return XFailure(first&&second?GLText(@"X 启动偏好写入失败，两个文件已回滚"):GLText(@"X 写入失败，请从操作备份恢复"));
         }
-        NSString *message=restore?GLText(@"已恢复这个账号的原始设置"):enabled?GLText(@"已开启这个 X 账号的液态玻璃与滑动高亮"):GLText(@"已关闭这个 X 账号的液态玻璃");
+        NSString *message=restore?GLText(@"已恢复这个账号的原始设置"):enabled?GLText(@"已开启这个 X 账号的液态玻璃与官方高光设置"):GLText(@"已关闭这个 X 账号的液态玻璃");
         if(!isActive)message=[message stringByAppendingString:enabled&&!restore?GLText(@"；切换到该账号后，回助手同步本地设置并重新启动 X"):GLText(@"；切换到该账号后再重新启动 X")];
         else message=[message stringByAppendingString:GLText(@"，请重新启动 X")];
         return @{@"ok":@YES,@"message":message};

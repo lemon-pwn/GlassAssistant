@@ -46,6 +46,9 @@ struct FacebookModuleView: View {
         .background(GlassBackground(tint: tint)).navigationTitle("Facebook").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                DiagnosticExportButton(request: DiagnosticRequest(app: .facebook, operationLog: model.log + "\n" + model.error), disabled: model.busy)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button { showLog = true } label: { Image(systemName: "text.alignleft") }.accessibilityLabel(GL("操作日志"))
             }
             ToolbarItem(placement: .topBarTrailing) {

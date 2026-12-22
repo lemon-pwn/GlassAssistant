@@ -28,9 +28,17 @@ struct TikTokModuleView: View {
                             Text(GL("同时允许非全面屏设备使用")).font(.caption).foregroundStyle(.secondary)
                         }
                     }.disabled(!model.canOperate)
+                    Divider().padding(.vertical, 3)
+                    Toggle(isOn: Binding(get: { model.snapshot?.antiReset == true }, set: { value in Task { await model.setAntiReset(value) } })) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(GL("防还原")).font(.headline)
+                            Text(GL("冻结启动快照，其中其他实验也会暂停更新")).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }.disabled(!model.canOperate || (model.snapshot?.enabled != true && model.snapshot?.antiReset != true))
+                        .accessibilityIdentifier("tiktok.antiReset")
                     Button { Task { await model.restoreOriginal() } } label: {
                         Label(GL("恢复原始设置"), systemImage: "arrow.uturn.backward").font(.footnote).frame(maxWidth: .infinity)
-                    }.buttonStyle(.borderless).disabled(!model.canOperate || model.snapshot?.canRestore != true).padding(.top, 5)
+                    }.buttonStyle(.borderless).disabled(!model.canOperate || (model.snapshot?.canRestore != true && model.snapshot?.antiReset != true)).padding(.top, 5)
                 }
                 GlassCard {
                     GlassFeatureHeading(title: GL("配置状态"), subtitle: GL("独立检查启动开关与缓存状态"), symbol: "square.stack.3d.up.fill", tint: tint)
@@ -55,6 +63,9 @@ struct TikTokModuleView: View {
         }
         .background(GlassBackground(tint: tint)).navigationTitle("TikTok").navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                DiagnosticExportButton(request: DiagnosticRequest(app: .tikTok, operationLog: model.log + "\n" + model.error), disabled: model.busy)
+            }
             ToolbarItem(placement: .topBarTrailing) { Button { showLog = true } label: { Image(systemName: "text.alignleft") }.accessibilityLabel(GL("操作日志")) }
             ToolbarItem(placement: .topBarTrailing) { Button { Task { await model.refresh() } } label: { Image(systemName: "arrow.clockwise") }.disabled(model.busy).accessibilityLabel(GL("重新检测")) }
         }
@@ -71,7 +82,7 @@ struct TikTokModuleView: View {
                         if let state = model.snapshot { Text(state.container).font(.caption.monospaced()).textSelection(.enabled) }
                     }
                     Section(GL("原始设置与备份")) {
-                        Text(GL("SQLite 底栏配置、启动快照与 chunk、元数据同步更新。保留 WAL／SHM；恢复只处理各份配置中的两个布尔键，保留其他字段的新值。"))
+                        Text(GL("同步启动快照、设置缓存、Libra 缓存和有效 chunk。零索引辅助文件保留原样。恢复时删除防还原触发器，并还原两个目标键。"))
                             .font(.footnote).foregroundStyle(.secondary)
                         Text(TikTokGlassStore().backupRoot.path).font(.caption.monospaced()).textSelection(.enabled)
                     }

@@ -39,7 +39,7 @@ struct TikTokCompatibilityFixtureTests {
             defer { sqlite3_finalize(statement) }
             var hash = SHA256()
             while sqlite3_step(statement) == SQLITE_ROW {
-                let target = String(cString: sqlite3_column_text(statement, 0)) == "com.aweme.AWEStorage.foundation" && [TikTokGlassStore.groupKey, TikTokGlassStore.startupKey].contains(String(cString: sqlite3_column_text(statement, 1)))
+                let target = String(cString: sqlite3_column_text(statement, 0)) == "com.aweme.AWEStorage.foundation" && [TikTokGlassStore.groupKey, TikTokGlassStore.startupKey, TikTokGlassStore.settingsKey].contains(String(cString: sqlite3_column_text(statement, 1)))
                 for index: Int32 in 0..<4 {
                     var type = sqlite3_column_type(statement, index).littleEndian
                     withUnsafeBytes(of: &type) { hash.update(data: Data($0)) }

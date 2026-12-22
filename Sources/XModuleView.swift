@@ -26,6 +26,8 @@ struct XModuleView: View {
                         .font(.subheadline.weight(.medium))
                     Text(GL("操作前请从后台完全退出 X。为其他账号预设后，切换到该账号，再回助手检查并补齐本地设置，然后重新启动 X。恢复原始设置会保留其他灰度项。"))
                         .font(.footnote).foregroundStyle(.secondary).lineSpacing(4)
+                    Text(GL("高光可在 X 的“设置和隐私 → 外观”中调整，助手补齐配置时会保留已记录的高光选择。"))
+                        .font(.footnote).foregroundStyle(.secondary).lineSpacing(4)
                 }
                 VStack(spacing: 10) {
                     if !model.version.isEmpty { Text(GL("当前 X \(model.version)")).font(.caption).foregroundStyle(.secondary) }
@@ -39,6 +41,9 @@ struct XModuleView: View {
         .background(GlassBackground(tint: accent))
         .navigationTitle("X").navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                DiagnosticExportButton(request: DiagnosticRequest(app: .x, selectedAccount: model.selectedAccount, operationLog: model.log + "\n" + (model.error ?? "")), disabled: model.busy)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showLog = true } label: { Image(systemName: "text.alignleft") }.accessibilityLabel(GL("X 操作日志"))
             }
@@ -61,7 +66,7 @@ struct XModuleView: View {
                 Text(GL("按账号开启，重新启动后保留"))
                     .font(.subheadline).foregroundStyle(.secondary)
             }
-            Label(GL("已在 SE2 · iOS 26.0.1 验收"), systemImage: "checkmark.seal")
+            Label(GL("已在 SE2 · iOS 26.0.1 验证文件方案"), systemImage: "checkmark.seal")
                 .font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary)
                 .padding(.horizontal, 12).padding(.vertical, 7).background(.thinMaterial, in: Capsule())
             HStack(spacing: 0) {
@@ -138,9 +143,9 @@ struct XModuleView: View {
                         .tint(GlassStyle.qqBlue)
                         .disabled(!model.canOperate)
                     }.padding(.vertical, 5)
-                    if account.enabled && (!account.highlightsReady || (account.active && !model.startupGate)) {
+                    if account.enabled && (!account.configurationReady || !account.localSettingsReady) {
                         Button { Task { await model.setEnabled(true) } } label: {
-                            Label(account.highlightsReady ? GL("同步启动设置") : GL("补齐滑动高亮"), systemImage: "sparkles").font(.footnote).frame(maxWidth: .infinity)
+                            Label(account.configurationReady ? GL("同步启动设置") : GL("补齐液态玻璃配置"), systemImage: "sparkles").font(.footnote).frame(maxWidth: .infinity)
                         }.buttonStyle(.borderless).disabled(!model.canOperate)
                     }
                     Button { Task { await model.restoreOriginal() } } label: {
@@ -162,12 +167,12 @@ struct XModuleView: View {
                     if !model.container.isEmpty { Text(model.container).font(.system(.caption, design: .monospaced)).textSelection(.enabled) }
                 }
                 Section(GL("原始设置与备份")) {
-                    Text(GL("管理液态玻璃与滑动高亮的四个灰度项；仅为当前登录账号同步启动缓存和本地高亮设置。关闭与恢复会还原高亮的原始值，保留其他配置的后续变化。"))
+                    Text(GL("管理七个液态玻璃布尔灰度及原有兼容字符串，包含快捷发帖、回复、缩放、滚动和官方高光入口。仅为当前登录账号同步本地设置；关闭与恢复按字段还原，保留其他配置的后续变化。"))
                         .font(.footnote).foregroundStyle(.secondary)
                     Text(XGlassBackupRoot()).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                 }
                 Section(GL("适配说明")) {
-                    Text(GL("玻璃方案已在 X 12.49 验收；12.53（Build 29）的滑动高亮字段由用户在 SE2 沙盒验证。已解除 App 版本限制，读取与写入仍检查归档结构；实际效果取决于所安装 X 的实现。"))
+                    Text(GL("已适配 X 12.53（Build 29）的七项液态玻璃灰度。实际效果取决于 X 版本与系统支持，官方高光开关可在 X 的外观设置中管理。"))
                         .font(.footnote).foregroundStyle(.secondary)
                     Text(GL("本工具通过修改配置文件持久开启，日常运行 X 无需注入。"))
                         .font(.footnote).foregroundStyle(.secondary)

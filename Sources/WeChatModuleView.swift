@@ -38,6 +38,9 @@ struct WeChatModuleView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                DiagnosticExportButton(request: DiagnosticRequest(app: .weChat, selectedAccount: model.selectedDirectory, operationLog: model.log + "\n" + (model.error ?? "")), disabled: model.busy)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button { showLog = true } label: { Image(systemName: "text.alignleft") }
                     .accessibilityLabel(GL("WeChat 操作日志"))
             }

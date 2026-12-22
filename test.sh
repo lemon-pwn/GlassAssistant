@@ -4,6 +4,8 @@ project_root="$(cd "$(dirname "$0")" && pwd)"
 build_root="${QQGLASS_BUILD_ROOT:-$project_root/.build}"
 mkdir -p "$build_root"
 cd "$project_root"
+xcrun swiftc -D MESSENGER_GLASS_TESTING Sources/Localization.swift Sources/MessengerOverrides.swift Sources/MessengerGlassStore.swift Tests/MessengerTests.swift -o "$build_root/messenger-tests"
+"$build_root/messenger-tests"
 xcrun swiftc -D FACEBOOK_GLASS_TESTING Sources/Localization.swift Sources/FacebookOverrides.swift Sources/FacebookGlassStore.swift \
   Tests/FacebookTests.swift -o "$build_root/facebook-tests"
 "$build_root/facebook-tests"

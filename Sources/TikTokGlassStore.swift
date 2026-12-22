@@ -17,6 +17,7 @@ struct TikTokSnapshot: Sendable {
     let canRestore: Bool
     let usesStartupSnapshotOnly: Bool
     let cacheMode: TikTokCacheMode
+    var antiReset = false
     var enabled: Bool { main && nonFullscreen }
 }
 
@@ -77,6 +78,48 @@ private final class TikTokDatabase {
         guard status == SQLITE_OK, sqlite3_bind_text(statement, 2, key, -1, transient) == SQLITE_OK,
               sqlite3_step(statement) == SQLITE_DONE, sqlite3_changes(handle) == 1 else { throw failure() }
     }
+    // 只管理本模块创建的三个触发器，保护整条启动快照。
+    static let guardPrefix = "ga_tiktok_guard_v1_"
+    func guardDefinitions() throws -> [String: String] {
+        var st: OpaquePointer?
+        guard sqlite3_prepare_v2(handle, "SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name GLOB 'ga_tiktok_guard_v1_*'", -1, &st, nil) == SQLITE_OK else { throw failure() }
+        defer { sqlite3_finalize(st) }
+        var result: [String: String] = [:]
+        var code = sqlite3_step(st)
+        while code == SQLITE_ROW {
+            guard let name = sqlite3_column_text(st, 0), let sql = sqlite3_column_text(st, 1) else { throw failure() }
+            result[String(cString: name)] = String(cString: sql)
+            code = sqlite3_step(st)
+        }
+        guard code == SQLITE_DONE else { throw failure() }
+        return result
+    }
+    static var expectedGuards: [String: String] {
+        Dictionary(uniqueKeysWithValues: ["INSERT", "UPDATE", "DELETE"].map { op in
+            let side = op == "INSERT" ? "NEW" : "OLD"
+            let name = guardPrefix + op.lowercased()
+            let sql = "CREATE TRIGGER \(name) BEFORE \(op) ON UNIFYTABLE WHEN \(side).DOMAIN='com.aweme.AWEStorage.foundation' AND \(side).KEY='com.aweme.abtestManager.persistDataKey' BEGIN SELECT RAISE(IGNORE); END"
+            return (name, sql)
+        })
+    }
+    func guardEnabled() throws -> Bool {
+        let definitions = try guardDefinitions()
+        guard definitions.allSatisfy({ Self.expectedGuards[$0.key] == $0.value }) else {
+            throw tikTokError(GL("TikTok 防还原触发器结构不匹配，未修改。"))
+        }
+        guard definitions.isEmpty || definitions.count == 3 else { throw tikTokError(GL("TikTok 防还原触发器不完整，请先关闭防还原。")) }
+        return definitions.count == 3
+    }
+    func removeGuards() throws {
+        let definitions = try guardDefinitions()
+        guard definitions.allSatisfy({ Self.expectedGuards[$0.key] == $0.value }) else { throw tikTokError(GL("TikTok 防还原触发器结构不匹配，未修改。")) }
+        for name in definitions.keys { try exec("DROP TRIGGER " + name) }
+    }
+    func installGuards() throws {
+        guard try guardDefinitions().isEmpty else { throw tikTokError(GL("TikTok 防还原触发器已存在。")) }
+        for sql in Self.expectedGuards.values { try exec(sql) }
+        guard try guardEnabled() else { throw failure() }
+    }
     func backup(to url: URL) throws {
         var destination: OpaquePointer?
         guard sqlite3_open_v2(url.path, &destination, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil) == SQLITE_OK else {
@@ -95,6 +138,7 @@ struct TikTokGlassStore {
     static let bundle = "com.zhiliaoapp.musically"
     static let dbPath = "Library/AWEStorage/UnifyStorage.sqlite"
     static let groupKey = "com.aweme.TTKLibraCommonManager.groupData"
+    static let settingsKey = "aweme.snssdk.com.v1.settings"
     static let startupKey = "com.aweme.abtestManager.persistDataKey"
     static let chunkName = "com.aweme.TTKLibraCommonManager.groupData.chunk"
     static let cachePath = "Documents/infra-filestorage/ab_chunk/regular/"
@@ -115,8 +159,8 @@ struct TikTokGlassStore {
               value.doubleValue >= 0, value.doubleValue <= Double(64 * 1024 * 1024),
               value.doubleValue == Double(value.int64Value) else { throw tikTokError(GL("TikTok 辅助缓存登记长度类型不受支持，未修改。")) }
         if value.intValue == chunkSize { return .indexed }
-        // 只接受真机确认的联合状态，不能将任意长度不一致都视为缓存已停用。
-        if value.intValue == 0, groupPlaceholder,
+        // SE2 已验证零索引与有效归档并存，辅助文件保持原样。
+        if value.intValue == 0,
            let status = metadata["status"] as? NSNumber, CFGetTypeID(status) != CFBooleanGetTypeID(), status.doubleValue == 0,
            let keys = metadata["keys"] as? [Any], keys.isEmpty { return .cleared }
         return .inconsistent
@@ -135,6 +179,7 @@ struct TikTokGlassStore {
             let db = try TikTokDatabase(path(root, Self.dbPath).path, write: false)
             let groupRecord = try db.record(Self.groupKey, allowsPlaceholder: true)
             let startup = try TikTokCodec.blobState(db.read(Self.startupKey))
+            let settings = try TikTokCodec.blobState(db.read(Self.settingsKey))
             let state = try groupRecord.data.map { try TikTokCodec.blobState($0) } ?? startup
             let chunkData = try read(path(root, Self.cachePath + Self.chunkName))
             let chunk = try TikTokCodec.chunkObject(chunkData)
@@ -142,9 +187,10 @@ struct TikTokGlassStore {
             let auxiliary = try TikTokCodec.configurationState(chunk)
             let main = startup["main"] as? Bool == true, non = startup["nonFullscreen"] as? Bool == true
             let mode = try cacheMode(metadata, chunkSize: chunkData.count, groupPlaceholder: groupRecord.data == nil)
-            let matches = mode == .cleared || (mode == .indexed && auxiliary["main"] as? Bool == state["main"] as? Bool && auxiliary["nonFullscreen"] as? Bool == state["nonFullscreen"] as? Bool &&
-                startup["main"] as? Bool == state["main"] as? Bool && startup["nonFullscreen"] as? Bool == state["nonFullscreen"] as? Bool)
-            return TikTokSnapshot(container: root, encoding: startup["encoding"] as? String ?? "unknown", main: main, nonFullscreen: non, cacheReady: matches, canRestore: try baseline(root) != nil, usesStartupSnapshotOnly: groupRecord.data == nil, cacheMode: mode)
+            let matches = startup["main"] as? Bool == settings["main"] as? Bool && startup["nonFullscreen"] as? Bool == settings["nonFullscreen"] as? Bool &&
+                startup["main"] as? Bool == state["main"] as? Bool && startup["nonFullscreen"] as? Bool == state["nonFullscreen"] as? Bool &&
+                (mode == .cleared || (mode == .indexed && auxiliary["main"] as? Bool == state["main"] as? Bool && auxiliary["nonFullscreen"] as? Bool == state["nonFullscreen"] as? Bool))
+            return TikTokSnapshot(container: root, encoding: startup["encoding"] as? String ?? "unknown", main: main, nonFullscreen: non, cacheReady: matches, canRestore: try baseline(root) != nil, usesStartupSnapshotOnly: groupRecord.data == nil, cacheMode: mode, antiReset: try db.guardEnabled())
         }
     }
     func change(container: String, operation: Operation) throws -> String {
@@ -155,6 +201,8 @@ struct TikTokGlassStore {
             let groupRecord = try db.record(Self.groupKey, allowsPlaceholder: true)
             let blob = groupRecord.data
             let startupBlob = try db.read(Self.startupKey)
+            let settingsBlob = try db.read(Self.settingsKey)
+            let hadGuard = try db.guardEnabled()
             let chunk = try TikTokCodec.chunkObject(originals[0])
             let metadata = try TikTokCodec.chunkObject(originals[1])
             let mode = try cacheMode(metadata, chunkSize: originals[0].count, groupPlaceholder: blob == nil)
@@ -163,10 +211,14 @@ struct TikTokGlassStore {
             let restoring: Bool, enabled: Bool
             switch operation { case .restore: restoring = true; enabled = false
             case .setEnabled(let value): restoring = false; enabled = value }
+            if restoring && saved == nil, hadGuard {
+                return try setAntiReset(container: root, enabled: false)
+            }
             if restoring && saved == nil { throw tikTokError(GL("当前 TikTok 安装还没有原始设置备份。")) }
             // 旧版没有修改启动快照；首次手动操作时补存当前快照，保留旧的 Libra 基线。
             var supplementBaseline = false
             if saved != nil && saved?["startupBlob"] == nil { saved?["startupBlob"] = startupBlob; supplementBaseline = true }
+            if saved != nil && saved?["settingsBlob"] == nil { saved?["settingsBlob"] = settingsBlob; supplementBaseline = true }
             // 空占位之后若由 TikTok 重新生成归档，首次手动操作再补存该归档基线。
             if saved != nil && saved?["blob"] == nil, let blob { saved?["blob"] = blob; supplementBaseline = true }
             // 在停用状态下从未修改过辅助文件，首次重新登记后再捕获它的基线。
@@ -176,6 +228,8 @@ struct TikTokGlassStore {
             }
             let oldBlob = restoring ? saved?["blob"] as? Data : nil
             let oldStartup = restoring ? saved?["startupBlob"] as? Data : nil
+            let oldSettings = restoring ? saved?["settingsBlob"] as? Data : nil
+            let newSettings = try TikTokCodec.patchBlob(settingsBlob, enabled: enabled, original: oldSettings)
             let oldChunk = restoring ? try TikTokCodec.chunkObject(saved!["chunk"] as! Data) : nil
             let newBlob = try blob.map { try TikTokCodec.patchBlob($0, enabled: enabled, original: oldBlob) }
             let newStartup = try TikTokCodec.patchBlob(startupBlob, enabled: enabled, original: oldStartup)
@@ -193,7 +247,7 @@ struct TikTokGlassStore {
             try FileManager.default.createDirectory(at: transaction, withIntermediateDirectories: true)
             // SQLite 官方备份 API 包含 WAL 中已提交的数据，不移动或删除 WAL/SHM。
             try db.backup(to: transaction.appendingPathComponent("UnifyStorage.sqlite"))
-            var record: [String: Any] = ["container": root, "bundle": Self.bundle, "groupPlaceholder": blob == nil, "startupBlob": startupBlob, "chunk": originals[0], "metadata": originals[1], "auxiliaryManaged": mode == .indexed]
+            var record: [String: Any] = ["container": root, "bundle": Self.bundle, "groupPlaceholder": blob == nil, "startupBlob": startupBlob, "settingsBlob": settingsBlob, "chunk": originals[0], "metadata": originals[1], "auxiliaryManaged": mode == .indexed]
             if let blob { record["blob"] = blob }
             let recordData = try PropertyListSerialization.data(fromPropertyList: record, format: .binary, options: 0)
             try save(recordData, to: transaction.appendingPathComponent("Before.plist"))
@@ -217,7 +271,8 @@ struct TikTokGlassStore {
             try db.exec("BEGIN IMMEDIATE")
             var written: [Int] = []
             do {
-                guard try db.record(Self.groupKey, allowsPlaceholder: true) == groupRecord, try db.read(Self.startupKey) == startupBlob, try urls.map(read) == originals else { throw tikTokError(GL("TikTok 配置发生变化，请完全退出后重试。")) }
+                guard try db.record(Self.groupKey, allowsPlaceholder: true) == groupRecord, try db.read(Self.startupKey) == startupBlob, try db.read(Self.settingsKey) == settingsBlob, try db.guardEnabled() == hadGuard, try urls.map(read) == originals else { throw tikTokError(GL("TikTok 配置发生变化，请完全退出后重试。")) }
+                try db.removeGuards()
                 for index in urls.indices where outputs[index] != originals[index] {
                     try safe(root, urls[index])
                     written.append(index)
@@ -232,8 +287,10 @@ struct TikTokGlassStore {
                 if failStartupUpdate { throw tikTokError(GL("模拟第二条数据库记录更新失败")) }
 #endif
                 if newStartup != startupBlob { try db.update(newStartup, key: Self.startupKey) }
+                if newSettings != settingsBlob { try db.update(newSettings, key: Self.settingsKey) }
                 let expectedGroup = TikTokRecord(storageType: groupRecord.storageType, data: newBlob)
-                guard try db.record(Self.groupKey, allowsPlaceholder: true) == expectedGroup, try db.read(Self.startupKey) == newStartup else { throw tikTokError(GL("TikTok 数据库回读失败。")) }
+                guard try db.record(Self.groupKey, allowsPlaceholder: true) == expectedGroup, try db.read(Self.startupKey) == newStartup, try db.read(Self.settingsKey) == newSettings else { throw tikTokError(GL("TikTok 数据库回读失败。")) }
+                if hadGuard && enabled && !restoring { try db.installGuards() }
 #if TIKTOK_GLASS_TESTING
                 if failCommit { throw tikTokError(GL("模拟数据库提交失败")) }
 #endif
@@ -243,7 +300,7 @@ struct TikTokGlassStore {
                 var rollbackOK = true
                 do {
                     try db.exec("ROLLBACK")
-                    if try db.record(Self.groupKey, allowsPlaceholder: true) != groupRecord || db.read(Self.startupKey) != startupBlob { rollbackOK = false }
+                    if try db.record(Self.groupKey, allowsPlaceholder: true) != groupRecord || db.read(Self.startupKey) != startupBlob || db.read(Self.settingsKey) != settingsBlob || db.guardEnabled() != hadGuard { rollbackOK = false }
                 } catch { rollbackOK = false }
                 for index in written.reversed() {
                     do {
@@ -255,7 +312,31 @@ struct TikTokGlassStore {
                 throw tikTokError(failure + (rollbackOK ? GL("。本次修改已回滚。") : GL("。部分回滚失败，备份位于：") + transaction.path))
             }
             journal["pending"] = false; try? saveJournal()
-            return restoring ? GL("已恢复 TikTok 原始开关，请重新启动 TikTok。") : enabled ? GL("已同步底栏配置与启动快照，请重新启动 TikTok。") : GL("已关闭液态玻璃底栏，请重新启动 TikTok。")
+            return restoring ? GL("已恢复 TikTok 原始开关，请重新启动 TikTok。") : enabled ? GL("已同步三份数据库配置与有效辅助缓存，请重新启动 TikTok。") : GL("已关闭液态玻璃底栏，请重新启动 TikTok。")
+        }
+    }
+    func setAntiReset(container: String, enabled: Bool) throws -> String {
+        try access(container) { root in
+            let db = try TikTokDatabase(path(root, Self.dbPath).path, write: true)
+            let before = try db.guardDefinitions()
+            let backup = directory(root).appendingPathComponent("Guard-" + UUID().uuidString)
+            try FileManager.default.createDirectory(at: backup, withIntermediateDirectories: true)
+            try db.backup(to: backup.appendingPathComponent("UnifyStorage.sqlite"))
+            try db.exec("BEGIN IMMEDIATE")
+            do {
+                guard try db.guardDefinitions() == before else { throw tikTokError(GL("TikTok 配置发生变化，请完全退出后重试。")) }
+                try db.removeGuards()
+                if enabled {
+                    let state = try TikTokCodec.blobState(db.read(Self.startupKey))
+                    guard state["main"] as? Bool == true && state["nonFullscreen"] as? Bool == true else {
+                        throw tikTokError(GL("请先开启 TikTok 液态玻璃，再启用防还原。"))
+                    }
+                    try db.installGuards()
+                }
+                guard try db.guardEnabled() == enabled else { throw db.failure() }
+                try db.exec("COMMIT")
+            } catch { try? db.exec("ROLLBACK"); throw error }
+            return enabled ? GL("已开启防还原，启动快照内其他实验也将暂停更新。") : GL("已删除防还原触发器，启动配置可正常更新。")
         }
     }
     private func path(_ root: String, _ relative: String) -> URL { URL(fileURLWithPath: root).appendingPathComponent(relative) }
@@ -277,6 +358,7 @@ struct TikTokGlassStore {
             guard let data = startup as? Data else { throw tikTokError(GL("TikTok 启动快照备份格式异常。")) }
             _ = try TikTokCodec.blobState(data)
         }
+        if let data = record["settingsBlob"] as? Data { _ = try TikTokCodec.blobState(data) }
         return record
     }
     private func safe(_ root: String, _ target: URL) throws {

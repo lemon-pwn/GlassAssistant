@@ -6,6 +6,13 @@ NSString *const XGlassMainKey = @"ios_liquid_glass_redesign_enabled";
 NSString *const XGlassSecondKey = @"dummy_test1";
 NSString *const XGlassNoHighlightsKey = @"ios_liquid_glass_tab_bar_no_highlights_enabled";
 NSString *const XGlassHighlightsSettingKey = @"ios_liquid_glass_tab_bar_highlights_setting_enabled";
+NSString *const XGlassQuickComposerKey = @"ios_liquid_glass_redesign_quick_composer_enabled";
+NSString *const XGlassPostZoomKey = @"ios_liquid_glass_post_zoom_enabled";
+NSString *const XGlassScrollStepsKey = @"ios_liquid_glass_coverage_scroll_steps_enabled";
+NSString *const XGlassJetfuelKey = @"ios_jetfuel_liquid_glass_enabled";
+static NSArray<NSString *> *XExtensionKeys(void) {
+    return @[XGlassQuickComposerKey,XGlassPostZoomKey,XGlassScrollStepsKey,XGlassJetfuelKey];
+}
 static BOOL XIsBool(id value) { return value && CFGetTypeID((__bridge CFTypeRef)value)==CFBooleanGetTypeID(); }
 static CFTypeID (*UIDType)(void);
 static uint32_t (*UIDValue)(CFTypeRef);
@@ -126,7 +133,7 @@ static NSString *XSecondValue(void) {
     id raw=[self resolve:wrapper[@"value"]];
     if(([key isEqual:XGlassMainKey] && ![raw isKindOfClass:NSNumber.class]) ||
        ([key isEqual:XGlassSecondKey] && ![raw isKindOfClass:NSString.class]) ||
-       (([key isEqual:XGlassNoHighlightsKey] || [key isEqual:XGlassHighlightsSettingKey]) && !XIsBool(raw))) {
+       (([key isEqual:XGlassNoHighlightsKey] || [key isEqual:XGlassHighlightsSettingKey] || [XExtensionKeys() containsObject:key]) && !XIsBool(raw))) {
         XFail(error,GLText(@"X 目标开关的原始值无法识别"));return nil;
     }
     return raw;
@@ -188,40 +195,64 @@ static NSString *XSecondValue(void) {
     XArchiveGraph *g=[[XArchiveGraph alloc] initWithData:data error:error];if(!g)return nil;
     NSError *failure=nil;id main=[g rawValueForKey:XGlassMainKey error:&failure],second=[g rawValueForKey:XGlassSecondKey error:&failure];
     id noHighlights=[g rawValueForKey:XGlassNoHighlightsKey error:&failure],highlightSetting=[g rawValueForKey:XGlassHighlightsSettingKey error:&failure];
+    BOOL extensionsReady=YES;
+    for(NSString *key in XExtensionKeys()) {
+        id raw=[g rawValueForKey:key error:&failure];
+        if(!g.overrideValues[key] || ![raw boolValue])extensionsReady=NO;
+    }
     if(failure){if(error)*error=failure;return nil;}
     BOOL primary=[main boolValue],secondary=[second isEqual:XSecondValue()];
     BOOL highlightsReady=g.overrideValues[XGlassNoHighlightsKey] && g.overrideValues[XGlassHighlightsSettingKey] &&
-        noHighlights && ![noHighlights boolValue] && [highlightSetting boolValue];
-    return @{@"account":g.account,@"mainEnabled":@(primary),@"secondEnabled":@(secondary),@"enabled":@(primary&&secondary),@"highlightsOverridesReady":@(highlightsReady)};
+        [noHighlights boolValue] && [highlightSetting boolValue];
+    BOOL baseOverridesReady=g.overrideValues[XGlassMainKey] && g.overrideValues[XGlassSecondKey] && primary && secondary;
+    return @{@"account":g.account,@"mainEnabled":@(primary),@"secondEnabled":@(secondary),@"enabled":@(primary&&secondary),
+             @"highlightsOverridesReady":@(highlightsReady),@"extensionsOverridesReady":@(extensionsReady),
+             @"configurationReady":@(baseOverridesReady&&highlightsReady&&extensionsReady)};
 }
 + (NSData *)patchData:(NSData *)data enabled:(BOOL)enabled error:(NSError **)error {
     if(![self stateFromData:data error:error])return nil;
     XArchiveGraph *g=[[XArchiveGraph alloc] initWithData:data error:error];
     NSMutableDictionary *references=[g.overrideValues mutableCopy];
-    references[XGlassMainKey]=[g add:@{@"value":[g add:@(enabled)],@"$class":[g classReference:@"TFSFeatureSwitchesValue"]}];
+    NSMutableDictionary *targets=[@{XGlassMainKey:@(enabled)} mutableCopy];
     if(enabled) {
-        references[XGlassSecondKey]=[g add:@{@"value":[g add:XSecondValue()],@"$class":[g classReference:@"TFSFeatureSwitchesValue"]}];
-        // 两项都必须显式覆盖，不能依赖服务端当前的默认值。
-        references[XGlassNoHighlightsKey]=[g add:@{@"value":[g add:@NO],@"$class":[g classReference:@"TFSFeatureSwitchesValue"]}];
-        references[XGlassHighlightsSettingKey]=[g add:@{@"value":[g add:@YES],@"$class":[g classReference:@"TFSFeatureSwitchesValue"]}];
+        targets[XGlassSecondKey]=XSecondValue();
+        // 两项同为 true 才开放官方高光入口；实际高光由本机偏好决定。
+        targets[XGlassNoHighlightsKey]=@YES;
+        targets[XGlassHighlightsSettingKey]=@YES;
+        for(NSString *key in XExtensionKeys())targets[key]=@YES;
     }
+    BOOL changed=NO;
+    for(NSString *key in targets) {
+        id current=[g rawValueForKey:key error:NULL],target=targets[key];
+        if(references[key] && [current isEqual:target] && (![target isKindOfClass:NSNumber.class] || XIsBool(current)))continue;
+        // 新建包装对象，避免改动其他键共享的布尔引用。
+        references[key]=[g add:@{@"value":[g add:target],@"$class":[g classReference:@"TFSFeatureSwitchesValue"]}];
+        changed=YES;
+    }
+    if(!changed)return data;
     [g replaceOverrides:references];return [g encoded:error];
 }
 + (NSData *)restoreData:(NSData *)data original:(NSData *)original error:(NSError **)error {
     return [self restoreData:data original:original highlightsOriginal:original error:error];
 }
 + (NSData *)restoreData:(NSData *)data original:(NSData *)original highlightsOriginal:(NSData *)highlightsOriginal error:(NSError **)error {
+    return [self restoreData:data original:original highlightsOriginal:highlightsOriginal extensionsOriginal:original error:error];
+}
++ (NSData *)restoreData:(NSData *)data original:(NSData *)original highlightsOriginal:(NSData *)highlightsOriginal extensionsOriginal:(NSData *)extensionsOriginal error:(NSError **)error {
     XArchiveGraph *g=[[XArchiveGraph alloc] initWithData:data error:error],*old=[[XArchiveGraph alloc] initWithData:original error:error];
     XArchiveGraph *highlights=[[XArchiveGraph alloc] initWithData:highlightsOriginal error:error];
-    if(!g||!old||!highlights)return nil;
-    if(![g.account isEqual:old.account] || ![g.account isEqual:highlights.account]){XFail(error,GLText(@"X 备份与当前账号不匹配"));return nil;}
-    NSMutableDictionary *references=[g.overrideValues mutableCopy],*mapping=[NSMutableDictionary dictionary],*highlightMapping=[NSMutableDictionary dictionary];
-    for(NSString *key in @[XGlassMainKey,XGlassSecondKey,XGlassNoHighlightsKey,XGlassHighlightsSettingKey]) {
+    XArchiveGraph *extensions=[[XArchiveGraph alloc] initWithData:extensionsOriginal error:error];
+    if(!g||!old||!highlights||!extensions)return nil;
+    if(![g.account isEqual:old.account] || ![g.account isEqual:highlights.account] || ![g.account isEqual:extensions.account]){XFail(error,GLText(@"X 备份与当前账号不匹配"));return nil;}
+    NSMutableDictionary *references=[g.overrideValues mutableCopy],*mapping=[NSMutableDictionary dictionary],*highlightMapping=[NSMutableDictionary dictionary],*extensionMapping=[NSMutableDictionary dictionary];
+    NSArray *keys=[@[XGlassMainKey,XGlassSecondKey,XGlassNoHighlightsKey,XGlassHighlightsSettingKey] arrayByAddingObjectsFromArray:XExtensionKeys()];
+    for(NSString *key in keys) {
         BOOL highlight=[key isEqual:XGlassNoHighlightsKey] || [key isEqual:XGlassHighlightsSettingKey];
-        XArchiveGraph *source=highlight?highlights:old;
+        BOOL extension=[XExtensionKeys() containsObject:key];
+        XArchiveGraph *source=highlight?highlights:extension?extensions:old;
         id value=source.overrideValues[key];
         if(!value){[references removeObjectForKey:key];continue;}
-        id copy=[g importObject:value from:source mapping:highlight?highlightMapping:mapping depth:0];
+        id copy=[g importObject:value from:source mapping:highlight?highlightMapping:extension?extensionMapping:mapping depth:0];
         if(!copy){XFail(error,GLText(@"X 原始开关的引用无法恢复"));return nil;}
         references[key]=copy;
     }

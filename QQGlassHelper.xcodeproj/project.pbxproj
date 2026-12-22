@@ -10,12 +10,15 @@
 		00FCF75B8A8223DCBBEF3497 /* InstagramConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606F784678F7DD5B91D55281 /* InstagramConfiguration.swift */; };
 		06DA188409F9AB41A16DD442 /* WeChatAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFFA1E0DD942A004A9E4754 /* WeChatAppModel.swift */; };
 		10F78E1ACB99089C912138DE /* InstagramModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0C70F4FCDF37DEDBA96EA3 /* InstagramModuleView.swift */; };
+		15DC0A13ED77C8E6295A4B29 /* MessengerOverrides.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF1CFEE7EDDE826581207352 /* MessengerOverrides.swift */; };
 		1751EC1DAB5057BA2C74EDA3 /* QQMMKV.m in Sources */ = {isa = PBXBuildFile; fileRef = 1570BE61F63BFB6EFFF4D26A /* QQMMKV.m */; };
+		1A3D3073CBF57D71C2AD91DD /* DiagnosticCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D873F8EAC8AA81140128FBA /* DiagnosticCollector.swift */; };
 		1B322AC277CF8EC5D399762C /* OpenSourceNotice.txt in Resources */ = {isa = PBXBuildFile; fileRef = 9FA1A5BAB46EB0D0237107F1 /* OpenSourceNotice.txt */; };
 		1B76F8A1DC8CD7C99F6FC391 /* TikTokAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20D684B9895A50DCE860E79 /* TikTokAppModel.swift */; };
 		2131877B7E62AF8993A5ADD8 /* ExptInsert.m in Sources */ = {isa = PBXBuildFile; fileRef = 41118CE87841204984534891 /* ExptInsert.m */; };
 		2746E8AA5514CE9B7CD29E24 /* BiliGlassStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82F51B675292F42F30DD08A7 /* BiliGlassStore.swift */; };
 		292D4017CD09DE392F483012 /* GlassCapabilityBadges.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3AD6D98AF2B9E66B0B7FB9 /* GlassCapabilityBadges.swift */; };
+		2AC3D84DCD4DABE99109C984 /* DiagnosticExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B4208947AFAD40DA33E50DD /* DiagnosticExporter.swift */; };
 		3035DC9372A4C1396DA04E6F /* BiliConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFB61E090F742450AC8D7C5E /* BiliConfiguration.swift */; };
 		31FC45E554E3878759F6542C /* InstagramOverrides.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7942DEDA6B242C7E570FF0FE /* InstagramOverrides.swift */; };
 		32722382E4CF614B250896F1 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CAAB23029255B0C753A2EE0 /* Localization.swift */; };
@@ -24,6 +27,8 @@
 		375487622775E16EBBECB957 /* GlassStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 088987BB09B69B420D2D03A9 /* GlassStyle.swift */; };
 		3ECB2252803AEC59DB90382D /* JDModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85C532113E60C56540928D40 /* JDModuleView.swift */; };
 		42C87D97C08551E962385EF7 /* QQAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857FDE7000F908CE67089F64 /* QQAppModel.swift */; };
+		4312B03F6B2B4521A98F0388 /* DiagnosticTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F50939C4C5AF8C18CEBBBC /* DiagnosticTypes.swift */; };
+		46039EFA18F4D339072134A0 /* DiagnosticExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C256E7EBC780CAD4499AC0D4 /* DiagnosticExportView.swift */; };
 		46E4C1E30D382C376FF632F0 /* StartupNoticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CF2A095868F982E7218CE02 /* StartupNoticeView.swift */; };
 		47F3CA4F9E261EF493E03FBF /* FacebookOverrides.swift in Sources */ = {isa = PBXBuildFile; fileRef = AECA1B82DBCF9C41BED9A0C0 /* FacebookOverrides.swift */; };
 		489859848889B3081EA912B9 /* BiliDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97492F886AEDFE42560BB435 /* BiliDevice.swift */; };
@@ -39,10 +44,13 @@
 		7837DAC61864EAE019526E2A /* AppRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FD16C29F08E98704B633D26 /* AppRegistry.swift */; };
 		7A01068723B94F8EC725BBCE /* JDAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0578D266034610D2DCD049CD /* JDAppModel.swift */; };
 		7D2A0830D509CF291ED2A072 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4B8031D44FDA29B276B0139C /* Security.framework */; };
+		7F632CFED5BBFD270673B028 /* DiagnosticZIP.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA2CEE5D7A9FFD0D74BD587 /* DiagnosticZIP.swift */; };
 		823222A5037180C014E2486D /* Zstd-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 56ECBA551DFA73A897BB4636 /* Zstd-LICENSE.txt */; };
 		8656B32FCC08DFB0D4481488 /* XBrandIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 660A4304B6A04862CB97E90E /* XBrandIcon.swift */; };
 		86B70617E04380B295030B0A /* XFeatureArchive.m in Sources */ = {isa = PBXBuildFile; fileRef = 76C538C830A60D0DC2FF5100 /* XFeatureArchive.m */; };
 		86B7FA1809293B542E23262F /* PBWire.m in Sources */ = {isa = PBXBuildFile; fileRef = B5BB4D098F5E66DC839B36E2 /* PBWire.m */; };
+		87A3C7A3A7B09568080E8DE3 /* MessengerGlassStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D2AB25D3A5DE17029ED2DD7 /* MessengerGlassStore.swift */; };
+		891F75BFA3355EBC0B855423 /* MessengerAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0820BF66168E37390FF56238 /* MessengerAppModel.swift */; };
 		8D226EE9F3093BF643B9E3A3 /* TabbarAnimation in Resources */ = {isa = PBXBuildFile; fileRef = 237B12CC11348B728498EC72 /* TabbarAnimation */; };
 		919546E51BBB4362CD802592 /* TikTokGlassStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFFE1F614E792A3E7620F854 /* TikTokGlassStore.swift */; };
 		933D864AE9A9A121AC1592C8 /* BiliAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6654B39B179B12762C9E2B8D /* BiliAppModel.swift */; };
@@ -53,6 +61,7 @@
 		A549CF7DCFA972B9D61B50C9 /* BiliModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4931DDEEDB0C84B340A4D96E /* BiliModuleView.swift */; };
 		A6A66DDA3F5B596F635E2721 /* FacebookGlassStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CCC9AED8A135CFC314A28E6 /* FacebookGlassStore.swift */; };
 		A92E39CDDC22A0DE05DC6141 /* AppHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C339FA8B5F193BD472CFBB /* AppHubView.swift */; };
+		A9D4DB1C2B2DCDDD7A3FA006 /* DiagnosticLiveAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 325707D432C0892D95A2B683 /* DiagnosticLiveAccess.swift */; };
 		A9F2B6846862E670AA2833C8 /* SandboxAccessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F917004033077DD415EA6A03 /* SandboxAccessView.swift */; };
 		AE66C4AF7280C5494009F1FB /* ExptStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 7B69B6507E8F8B564025B4BD /* ExptStore.m */; };
 		AE685E4DC25D2CD37DFB32CA /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FB5AE0BD3ACFF2E94268078 /* App.swift */; };
@@ -61,6 +70,7 @@
 		B0A1D5CE0FD560D880EFFDE0 /* TaobaoModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 242F9760929FAC23E423F161 /* TaobaoModuleView.swift */; };
 		B2D398F158BE00D0ADCD9CE3 /* WeChatGlassStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 0C2FEB809D84ECC11995240B /* WeChatGlassStore.m */; };
 		BA321E29F703CE0B981D9BAE /* InstagramAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F6BD139898C0FB683F26437 /* InstagramAppModel.swift */; };
+		BCEF8FD5DEB62DB778F80DE8 /* MessengerModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E8B843BA5FCB080F104932 /* MessengerModuleView.swift */; };
 		BF5BAA5BCA518CEDAEBD220D /* TaobaoGlassStore.m in Sources */ = {isa = PBXBuildFile; fileRef = 568331B245F0B5EF42BF10B8 /* TaobaoGlassStore.m */; };
 		C432DB66D8AC6FC03B33DFCE /* XModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80D5AADA9B9588D597B62300 /* XModuleView.swift */; };
 		CBEB38AF37DFB46FB5DE5C7C /* WeiboAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70DFA41432D2A94D0993033E /* WeiboAppModel.swift */; };
@@ -68,6 +78,7 @@
 		D8EAEC595AD312625F402E85 /* GlassFeatureHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D5A2261040BAC17C4A3C2E /* GlassFeatureHero.swift */; };
 		DC1356C552BB5E3E345A870B /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E0D364BA95EDBB068C2B8AF /* libz.tbd */; };
 		E0E5A131AC40562AAA7F9C9B /* AnimationManifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 97891B7A1E4A0465452E65A1 /* AnimationManifest.json */; };
+		E113E195A7F8B534DF86CADE /* DiagnosticFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5B697D7447B299E8B7D253 /* DiagnosticFiles.swift */; };
 		E11C63B3B5A8B2944355EA42 /* JDGlassStore.m in Sources */ = {isa = PBXBuildFile; fileRef = ED911BEFBBE62E7A401FC000 /* JDGlassStore.m */; };
 		E26D8FE63A6904BC7FD0D3F8 /* QQModuleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C843B51C554084F339206368 /* QQModuleView.swift */; };
 		E6E8B15262B4F4EF4C219F66 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = A36C14DCCD38D79BF6874773 /* LICENSE */; };
@@ -86,7 +97,9 @@
 		014FFA13263F8C7EB1665AC0 /* TikTokCodec.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TikTokCodec.h; sourceTree = "<group>"; };
 		024676D7323FF5FA18DDC01A /* zstd.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = zstd.h; sourceTree = "<group>"; };
 		0578D266034610D2DCD049CD /* JDAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JDAppModel.swift; sourceTree = "<group>"; };
+		0820BF66168E37390FF56238 /* MessengerAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessengerAppModel.swift; sourceTree = "<group>"; };
 		088987BB09B69B420D2D03A9 /* GlassStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassStyle.swift; sourceTree = "<group>"; };
+		0B4208947AFAD40DA33E50DD /* DiagnosticExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticExporter.swift; sourceTree = "<group>"; };
 		0C2FEB809D84ECC11995240B /* WeChatGlassStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WeChatGlassStore.m; sourceTree = "<group>"; };
 		0CCC9AED8A135CFC314A28E6 /* FacebookGlassStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookGlassStore.swift; sourceTree = "<group>"; };
 		0CF2A095868F982E7218CE02 /* StartupNoticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupNoticeView.swift; sourceTree = "<group>"; };
@@ -100,6 +113,7 @@
 		2686C2411F5F6393699FAFF0 /* WeiboGlassStore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WeiboGlassStore.h; sourceTree = "<group>"; };
 		2982411EBDACEAF4588A8F1D /* QQGlassStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QQGlassStore.m; sourceTree = "<group>"; };
 		30E437F53FFD608E3BB9990B /* WQHotdog.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQHotdog.h; sourceTree = "<group>"; };
+		325707D432C0892D95A2B683 /* DiagnosticLiveAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticLiveAccess.swift; sourceTree = "<group>"; };
 		373CF40CDA360F913EA67E87 /* SandboxAccess.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SandboxAccess.h; sourceTree = "<group>"; };
 		37780A1C9EB9D9088B6D2BF0 /* WCSandbox.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WCSandbox.m; sourceTree = "<group>"; };
 		3CAAB23029255B0C753A2EE0 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
@@ -129,7 +143,9 @@
 		663D7AF0947FD48101535314 /* QQGlassHelper.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = QQGlassHelper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6654B39B179B12762C9E2B8D /* BiliAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiliAppModel.swift; sourceTree = "<group>"; };
 		6E0D364BA95EDBB068C2B8AF /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
+		6E5B697D7447B299E8B7D253 /* DiagnosticFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticFiles.swift; sourceTree = "<group>"; };
 		70DFA41432D2A94D0993033E /* WeiboAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeiboAppModel.swift; sourceTree = "<group>"; };
+		70F50939C4C5AF8C18CEBBBC /* DiagnosticTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticTypes.swift; sourceTree = "<group>"; };
 		714D0238DC2D4E9782CF65D1 /* NativeAppIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAppIcon.swift; sourceTree = "<group>"; };
 		73DE85723A4780BC37EF2FC8 /* GlassLocalization.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GlassLocalization.h; sourceTree = "<group>"; };
 		752211F3F67CBD311894700B /* WQHotdog.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WQHotdog.m; sourceTree = "<group>"; };
@@ -140,12 +156,15 @@
 		7B0C70F4FCDF37DEDBA96EA3 /* InstagramModuleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstagramModuleView.swift; sourceTree = "<group>"; };
 		7B69B6507E8F8B564025B4BD /* ExptStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ExptStore.m; sourceTree = "<group>"; };
 		7C6FE081D31944D661B27E0C /* ExptStore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ExptStore.h; sourceTree = "<group>"; };
+		7D873F8EAC8AA81140128FBA /* DiagnosticCollector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticCollector.swift; sourceTree = "<group>"; };
 		80D5AADA9B9588D597B62300 /* XModuleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XModuleView.swift; sourceTree = "<group>"; };
+		81E8B843BA5FCB080F104932 /* MessengerModuleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessengerModuleView.swift; sourceTree = "<group>"; };
 		82F51B675292F42F30DD08A7 /* BiliGlassStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiliGlassStore.swift; sourceTree = "<group>"; };
 		857FDE7000F908CE67089F64 /* QQAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QQAppModel.swift; sourceTree = "<group>"; };
 		85C532113E60C56540928D40 /* JDModuleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JDModuleView.swift; sourceTree = "<group>"; };
 		86C339FA8B5F193BD472CFBB /* AppHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppHubView.swift; sourceTree = "<group>"; };
 		8B0AC8053C04B130CE980A7D /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
+		8D2AB25D3A5DE17029ED2DD7 /* MessengerGlassStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessengerGlassStore.swift; sourceTree = "<group>"; };
 		935ADC766CD80F5A6BA43C9C /* worse_query.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = worse_query.h; sourceTree = "<group>"; };
 		97492F886AEDFE42560BB435 /* BiliDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiliDevice.swift; sourceTree = "<group>"; };
 		97891B7A1E4A0465452E65A1 /* AnimationManifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = AnimationManifest.json; sourceTree = "<group>"; };
@@ -162,10 +181,12 @@
 		ADFFA1E0DD942A004A9E4754 /* WeChatAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeChatAppModel.swift; sourceTree = "<group>"; };
 		AE3AD6D98AF2B9E66B0B7FB9 /* GlassCapabilityBadges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCapabilityBadges.swift; sourceTree = "<group>"; };
 		AECA1B82DBCF9C41BED9A0C0 /* FacebookOverrides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacebookOverrides.swift; sourceTree = "<group>"; };
+		AFA2CEE5D7A9FFD0D74BD587 /* DiagnosticZIP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticZIP.swift; sourceTree = "<group>"; };
 		B5643D8FD8FCD082B6EAACBD /* QQMMKV.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QQMMKV.h; sourceTree = "<group>"; };
 		B5BB4D098F5E66DC839B36E2 /* PBWire.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PBWire.m; sourceTree = "<group>"; };
 		B93A2663E165D87D366AA8AF /* WCSandbox.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WCSandbox.h; sourceTree = "<group>"; };
 		B9C6A1D764E721ACA7F533B6 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		C256E7EBC780CAD4499AC0D4 /* DiagnosticExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticExportView.swift; sourceTree = "<group>"; };
 		C39FCC6A74E4EB48A640B6DF /* Bridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Bridge.h; sourceTree = "<group>"; };
 		C4BA8741CB3CAF5FA495CB22 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C6873DC4C9E50D580ED9D0A3 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -179,6 +200,7 @@
 		E694EF513B0B9EDD06DE0370 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		ECF99CC17D71921C8C8D01CE /* SandboxContainerPath.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SandboxContainerPath.h; sourceTree = "<group>"; };
 		ED911BEFBBE62E7A401FC000 /* JDGlassStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = JDGlassStore.m; sourceTree = "<group>"; };
+		EF1CFEE7EDDE826581207352 /* MessengerOverrides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessengerOverrides.swift; sourceTree = "<group>"; };
 		F2422E820FDD4E352E904BBE /* QQGlassStore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QQGlassStore.h; sourceTree = "<group>"; };
 		F413FF193B6334A45119A275 /* XFeatureArchive.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = XFeatureArchive.h; sourceTree = "<group>"; };
 		F7480AECC5249C29BFE1E402 /* NativeIconManifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = NativeIconManifest.json; sourceTree = "<group>"; };
@@ -224,6 +246,8 @@
 				82F51B675292F42F30DD08A7 /* BiliGlassStore.swift */,
 				4931DDEEDB0C84B340A4D96E /* BiliModuleView.swift */,
 				C39FCC6A74E4EB48A640B6DF /* Bridge.h */,
+				C256E7EBC780CAD4499AC0D4 /* DiagnosticExportView.swift */,
+				325707D432C0892D95A2B683 /* DiagnosticLiveAccess.swift */,
 				75BF57C5D47C249301167C3D /* FacebookAppModel.swift */,
 				0CCC9AED8A135CFC314A28E6 /* FacebookGlassStore.swift */,
 				A1FD8C6100921EF3FA935443 /* FacebookModuleView.swift */,
@@ -244,6 +268,10 @@
 				85C532113E60C56540928D40 /* JDModuleView.swift */,
 				76D695CFCC76D0506C807751 /* LanguageSettingsView.swift */,
 				3CAAB23029255B0C753A2EE0 /* Localization.swift */,
+				0820BF66168E37390FF56238 /* MessengerAppModel.swift */,
+				8D2AB25D3A5DE17029ED2DD7 /* MessengerGlassStore.swift */,
+				81E8B843BA5FCB080F104932 /* MessengerModuleView.swift */,
+				EF1CFEE7EDDE826581207352 /* MessengerOverrides.swift */,
 				714D0238DC2D4E9782CF65D1 /* NativeAppIcon.swift */,
 				857FDE7000F908CE67089F64 /* QQAppModel.swift */,
 				F2422E820FDD4E352E904BBE /* QQGlassStore.h */,
@@ -280,6 +308,7 @@
 				F78100697537308CDAFED415 /* XGlassStore.h */,
 				40F62D3AA55A010EAFEE9656 /* XGlassStore.m */,
 				80D5AADA9B9588D597B62300 /* XModuleView.swift */,
+				7C0FB6910D725B68016BAE1B /* Diagnostics */,
 				76884A1499CA1DD11A0CE04A /* Upstream */,
 				6828C82911D3BE38FB4D849F /* Vendor */,
 			);
@@ -319,6 +348,18 @@
 				752211F3F67CBD311894700B /* WQHotdog.m */,
 			);
 			path = Upstream;
+			sourceTree = "<group>";
+		};
+		7C0FB6910D725B68016BAE1B /* Diagnostics */ = {
+			isa = PBXGroup;
+			children = (
+				7D873F8EAC8AA81140128FBA /* DiagnosticCollector.swift */,
+				0B4208947AFAD40DA33E50DD /* DiagnosticExporter.swift */,
+				6E5B697D7447B299E8B7D253 /* DiagnosticFiles.swift */,
+				70F50939C4C5AF8C18CEBBBC /* DiagnosticTypes.swift */,
+				AFA2CEE5D7A9FFD0D74BD587 /* DiagnosticZIP.swift */,
+			);
+			path = Diagnostics;
 			sourceTree = "<group>";
 		};
 		89EB04FA20C289A8A6B077CB = {
@@ -461,6 +502,13 @@
 				489859848889B3081EA912B9 /* BiliDevice.swift in Sources */,
 				2746E8AA5514CE9B7CD29E24 /* BiliGlassStore.swift in Sources */,
 				A549CF7DCFA972B9D61B50C9 /* BiliModuleView.swift in Sources */,
+				1A3D3073CBF57D71C2AD91DD /* DiagnosticCollector.swift in Sources */,
+				46039EFA18F4D339072134A0 /* DiagnosticExportView.swift in Sources */,
+				2AC3D84DCD4DABE99109C984 /* DiagnosticExporter.swift in Sources */,
+				E113E195A7F8B534DF86CADE /* DiagnosticFiles.swift in Sources */,
+				A9D4DB1C2B2DCDDD7A3FA006 /* DiagnosticLiveAccess.swift in Sources */,
+				4312B03F6B2B4521A98F0388 /* DiagnosticTypes.swift in Sources */,
+				7F632CFED5BBFD270673B028 /* DiagnosticZIP.swift in Sources */,
 				2131877B7E62AF8993A5ADD8 /* ExptInsert.m in Sources */,
 				AE66C4AF7280C5494009F1FB /* ExptStore.m in Sources */,
 				714203CACC8BA9263DBAEAB0 /* FacebookAppModel.swift in Sources */,
@@ -481,6 +529,10 @@
 				3ECB2252803AEC59DB90382D /* JDModuleView.swift in Sources */,
 				4BD48DC80E0630B3E2B73682 /* LanguageSettingsView.swift in Sources */,
 				32722382E4CF614B250896F1 /* Localization.swift in Sources */,
+				891F75BFA3355EBC0B855423 /* MessengerAppModel.swift in Sources */,
+				87A3C7A3A7B09568080E8DE3 /* MessengerGlassStore.swift in Sources */,
+				BCEF8FD5DEB62DB778F80DE8 /* MessengerModuleView.swift in Sources */,
+				15DC0A13ED77C8E6295A4B29 /* MessengerOverrides.swift in Sources */,
 				A289ACCA74081838EDF7B3C1 /* NativeAppIcon.swift in Sources */,
 				86B7FA1809293B542E23262F /* PBWire.m in Sources */,
 				42C87D97C08551E962385EF7 /* QQAppModel.swift in Sources */,
@@ -672,7 +724,7 @@
 				CODE_SIGN_ENTITLEMENTS = QQGlassHelper.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 32;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) ZSTD_DISABLE_ASM=1";
@@ -681,7 +733,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ssdsl.qqglasshelper;
 				PRODUCT_NAME = QQGlassHelper;
 				REGISTER_APP_GROUPS = YES;
@@ -701,7 +753,7 @@
 				CODE_SIGN_ENTITLEMENTS = QQGlassHelper.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 32;
+				CURRENT_PROJECT_VERSION = 35;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) ZSTD_DISABLE_ASM=1";
@@ -710,7 +762,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ssdsl.qqglasshelper;
 				PRODUCT_NAME = QQGlassHelper;
 				REGISTER_APP_GROUPS = YES;

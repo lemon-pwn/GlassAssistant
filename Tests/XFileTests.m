@@ -93,19 +93,39 @@ int main(int argc,char **argv){@autoreleasepool{
 
     Check([XGlassNoHighlightsKey isEqual:@"ios_liquid_glass_tab_bar_no_highlights_enabled"] && [XGlassHighlightsSettingKey isEqual:@"ios_liquid_glass_tab_bar_highlights_setting_enabled"],@"新增键与已验证客户端名称一致");
     NSDictionary *raw=RawOverrides(enabled);
-    Check(CFGetTypeID((__bridge CFTypeRef)raw[XGlassNoHighlightsKey])==CFBooleanGetTypeID() && ![raw[XGlassNoHighlightsKey] boolValue],@"关闭禁用高亮项，类型为布尔 false");
+    Check(CFGetTypeID((__bridge CFTypeRef)raw[XGlassNoHighlightsKey])==CFBooleanGetTypeID() && [raw[XGlassNoHighlightsKey] boolValue],@"官方高光入口要求第一项为布尔 true");
     Check(CFGetTypeID((__bridge CFTypeRef)raw[XGlassHighlightsSettingKey])==CFBooleanGetTypeID() && [raw[XGlassHighlightsSettingKey] boolValue],@"强制覆盖高亮设置项，类型为布尔 true");
     Check([[XFeatureArchive stateFromData:enabled error:&error][@"highlightsOverridesReady"] boolValue],@"两项覆盖满足高亮配置条件");
-    NSData *serverDefaults=WithValues(original,@{XGlassNoHighlightsKey:@NO,XGlassHighlightsSettingKey:@YES},nil);
+    NSData *serverDefaults=WithValues(original,@{XGlassNoHighlightsKey:@YES,XGlassHighlightsSettingKey:@YES},nil);
     Check(![[XFeatureArchive stateFromData:serverDefaults error:&error][@"highlightsOverridesReady"] boolValue],@"服务端当前值正确也不能代替显式覆盖");
     NSData *forced=[XFeatureArchive patchData:serverDefaults enabled:YES error:&error];
-    Check([RawOverrides(forced)[XGlassNoHighlightsKey] isEqual:@NO] && [RawOverrides(forced)[XGlassHighlightsSettingKey] isEqual:@YES],@"服务器默认值相同时仍追加两个覆盖键");
+    Check([RawOverrides(forced)[XGlassNoHighlightsKey] isEqual:@YES] && [RawOverrides(forced)[XGlassHighlightsSettingKey] isEqual:@YES],@"服务器默认值相同时仍追加两个覆盖键");
     NSData *highlightsOriginal=WithValues(original,@{XGlassNoHighlightsKey:@YES,XGlassHighlightsSettingKey:@YES},@{XGlassNoHighlightsKey:@YES,XGlassHighlightsSettingKey:@NO});
     NSData *highlightsOn=[XFeatureArchive patchData:highlightsOriginal enabled:YES error:&error];
-    Check([RawOverrides(highlightsOn)[XGlassNoHighlightsKey] isEqual:@NO] && [RawOverrides(highlightsOn)[XGlassHighlightsSettingKey] isEqual:@YES],@"已有相反灰度值会被覆盖");
+    Check([RawOverrides(highlightsOn)[XGlassNoHighlightsKey] isEqual:@YES] && [RawOverrides(highlightsOn)[XGlassHighlightsSettingKey] isEqual:@YES],@"已有相反灰度值会被覆盖");
     Check([[(XFixtureValue *)Decode(highlightsOn).config.values[XGlassNoHighlightsKey] value] isEqual:@YES],@"不修改服务器配置中共享的 true 对象");
     NSData *again=[XFeatureArchive patchData:highlightsOn enabled:YES error:&error];
     Check([RawOverrides(again) isEqual:RawOverrides(highlightsOn)],@"重复开启的目标值与其他覆盖值保持一致");
+    Check([again isEqual:highlightsOn],@"重复开启不追加对象或重编码归档");
+    NSArray *extensionKeys=@[XGlassQuickComposerKey,XGlassPostZoomKey,XGlassScrollStepsKey,XGlassJetfuelKey];
+    Check([extensionKeys isEqual:@[@"ios_liquid_glass_redesign_quick_composer_enabled",@"ios_liquid_glass_post_zoom_enabled",@"ios_liquid_glass_coverage_scroll_steps_enabled",@"ios_jetfuel_liquid_glass_enabled"]],@"四项扩展键对应已发现的客户端名称");
+    for(NSString *key in extensionKeys)Check([raw[key] isEqual:@YES] && CFGetTypeID((__bridge CFTypeRef)raw[key])==CFBooleanGetTypeID(),@"扩展项写入真实布尔 true");
+    Check([[XFeatureArchive stateFromData:enabled error:&error][@"configurationReady"] boolValue],@"七项布尔覆盖和兼容字符串齐全");
+    XFixtureRoot *serverBaseRoot=Decode(enabled);
+    NSMutableDictionary *serverBase=[serverBaseRoot.config.values mutableCopy],*localBase=[serverBaseRoot.overrideConfig.values mutableCopy];
+    for(NSString *key in @[XGlassMainKey,XGlassSecondKey]){serverBase[key]=localBase[key];[localBase removeObjectForKey:key];}
+    serverBaseRoot.config.values=serverBase;serverBaseRoot.overrideConfig.values=localBase;
+    NSDictionary *serverBaseState=[XFeatureArchive stateFromData:Encode(serverBaseRoot) error:&error];
+    Check([serverBaseState[@"enabled"] boolValue] && ![serverBaseState[@"configurationReady"] boolValue],@"服务端主开关和兼容字符串不代替持久覆盖");
+    NSData *serverExtensions=WithValues(original,@{XGlassQuickComposerKey:@YES,XGlassPostZoomKey:@YES,XGlassScrollStepsKey:@YES,XGlassJetfuelKey:@YES},nil);
+    Check(![[XFeatureArchive stateFromData:serverExtensions error:&error][@"extensionsOverridesReady"] boolValue],@"服务端扩展默认值不能代替显式覆盖");
+    for(NSNumber *n in @[@NO,@YES])for(NSNumber *s in @[@NO,@YES]) {
+        NSData *matrix=WithValues(enabled,nil,@{XGlassNoHighlightsKey:n,XGlassHighlightsSettingKey:s});
+        Check([[XFeatureArchive stateFromData:matrix error:&error][@"highlightsOverridesReady"] boolValue]==(n.boolValue&&s.boolValue),@"官方入口四种灰度组合");
+    }
+    NSData *noOverrides=Fixture(@"account_A-12345",NO);
+    NSData *noOverridesOn=[XFeatureArchive patchData:noOverrides enabled:YES error:&error];
+    Check(Decode([XFeatureArchive restoreData:noOverridesOn original:noOverrides error:&error]).overrideConfig==nil,@"恢复删除原本不存在的整个覆盖配置");
     NSData *later=WithValues(highlightsOn,nil,@{@"server.later":@"keep-later"});
     NSData *highlightsRestored=[XFeatureArchive restoreData:later original:highlightsOriginal error:&error];
     raw=RawOverrides(highlightsRestored);
@@ -115,7 +135,13 @@ int main(int argc,char **argv){@autoreleasepool{
     NSData *split=[XFeatureArchive restoreData:later original:original highlightsOriginal:highlightsOriginal error:&error];
     Check([RawOverrides(split)[XGlassNoHighlightsKey] isEqual:@YES] && !RawOverrides(split)[XGlassMainKey],@"分别从旧版基线和首次高亮基线恢复");
     Check(![XFeatureArchive restoreData:enabled original:original highlightsOriginal:Fixture(@"another-12345",NO) error:&error],@"拒绝跨账号高亮基线");
-    for(NSString *key in @[XGlassNoHighlightsKey,XGlassHighlightsSettingKey])for(id invalid in @[@"true",@1]){
+    NSData *extensionBaseline=WithValues(highlightsOn,nil,@{XGlassQuickComposerKey:@NO,XGlassJetfuelKey:@NO});
+    NSData *threeBatches=[XFeatureArchive restoreData:later original:original highlightsOriginal:highlightsOriginal extensionsOriginal:extensionBaseline error:&error];
+    raw=RawOverrides(threeBatches);
+    Check([raw[XGlassNoHighlightsKey] isEqual:@YES] && [raw[XGlassHighlightsSettingKey] isEqual:@NO] && [raw[XGlassQuickComposerKey] isEqual:@NO] && [raw[XGlassPostZoomKey] isEqual:@YES] && [raw[XGlassJetfuelKey] isEqual:@NO] && !raw[XGlassMainKey],@"三批字段分别还原各自基线");
+    Check([raw[@"server.later"] isEqual:@"keep-later"],@"三批恢复保留后续无关变化");
+    Check(![XFeatureArchive restoreData:enabled original:original highlightsOriginal:original extensionsOriginal:Fixture(@"another-12345",NO) error:&error],@"拒绝跨账号扩展基线");
+    for(NSString *key in [@[XGlassNoHighlightsKey,XGlassHighlightsSettingKey] arrayByAddingObjectsFromArray:extensionKeys])for(id invalid in @[@"true",@1]){
         NSData *bad=WithValues(original,nil,@{key:invalid});
         Check(![XFeatureArchive stateFromData:bad error:&error],@"拒绝字符串或整数型高亮灰度");
         Check(![XFeatureArchive patchData:bad enabled:YES error:&error],@"类型异常不继续改写");
@@ -150,11 +176,28 @@ int main(int argc,char **argv){@autoreleasepool{
     Check([activePrefs[@"unrelated"] isEqual:@"keep"],@"保留其他本地偏好");
     NSArray *activeAccounts=XGlassInspect(root)[@"accounts"];
     Check([activeAccounts[0][@"highlightsReady"] boolValue],@"当前账号灰度与本地高亮都已就绪");
+    NSMutableDictionary *userPrefs=[activePrefs mutableCopy];userPrefs[@"LiquidGlassTabBarHighlightsEnabled"]=@NO;[userPrefs writeToFile:prefPath atomically:YES];
+    NSData *userPrefsData=[NSData dataWithContentsOfFile:prefPath],*completeArchive=[NSData dataWithContentsOfFile:a];
+    NSDictionary *userOff=XGlassInspect(root)[@"accounts"][0];
+    Check([userOff[@"enabled"] boolValue] && [userOff[@"configurationReady"] boolValue] && [userOff[@"highlightsReady"] boolValue] && [userOff[@"localSettingsReady"] boolValue] && ![userOff[@"highlightsEnabled"] boolValue],@"官方高光关闭不导致玻璃关闭或误报待补齐");
+    Check([userPrefsData isEqual:[NSData dataWithContentsOfFile:prefPath]] && [completeArchive isEqual:[NSData dataWithContentsOfFile:a]],@"检测用户偏好关闭仅仅读取");
+    Check([XGlassSetEnabled(root,@"account_A-12345",YES)[@"ok"] boolValue],@"已配置账号重复开启仍成功");
+    Check([userPrefsData isEqual:[NSData dataWithContentsOfFile:prefPath]] && [completeArchive isEqual:[NSData dataWithContentsOfFile:a]],@"重复开启保留用户关闭高光及目标文件字节");
+    [WithValues(completeArchive,nil,@{XGlassQuickComposerKey:@NO,XGlassNoHighlightsKey:@NO}) writeToFile:a atomically:YES];
+    Check(![XGlassInspect(root)[@"accounts"][0][@"configurationReady"] boolValue],@"缺少扩展项或官方入口时可提示补齐");
+    Check([XGlassSetEnabled(root,@"account_A-12345",YES)[@"ok"] boolValue],@"补齐缺少的扩展和官方入口");
+    Check([[NSDictionary dictionaryWithContentsOfFile:prefPath][@"LiquidGlassTabBarHighlightsEnabled"] isEqual:@NO] && [XGlassInspect(root)[@"accounts"][0][@"configurationReady"] boolValue],@"补齐保留用户关闭高光");
+    [userPrefs removeObjectForKey:@"LiquidGlassTabBarHighlightsEnabled"];[userPrefs writeToFile:prefPath atomically:YES];
+    Check(![XGlassInspect(root)[@"accounts"][0][@"localSettingsReady"] boolValue],@"缺失本地偏好与明确关闭高光区分");
+    Check([XGlassSetEnabled(root,@"account_A-12345",YES)[@"ok"] boolValue] && [XGlassInspect(root)[@"accounts"][0][@"localSettingsReady"] boolValue],@"本地偏好缺失时允许同步并初始化");
+    Check([[NSDictionary dictionaryWithContentsOfFile:prefPath][@"LiquidGlassTabBarHighlightsEnabled"] isEqual:@YES],@"同步新增缺失的本地布尔偏好");
     Check([XGlassSetEnabled(root,@"account_A-12345",NO)[@"ok"] boolValue],@"关闭液态玻璃");
     raw=RawOverrides([NSData dataWithContentsOfFile:a]);
-    Check([raw[XGlassMainKey] isEqual:@NO] && !raw[XGlassSecondKey] && !raw[XGlassNoHighlightsKey] && !raw[XGlassHighlightsSettingKey],@"关闭主开关并还原另外三项原始覆盖");
+    Check([raw[XGlassMainKey] isEqual:@NO] && !raw[XGlassSecondKey] && !raw[XGlassNoHighlightsKey] && !raw[XGlassHighlightsSettingKey],@"关闭主开关并还原兼容字符串及高光原始覆盖");
     Check([[NSDictionary dictionaryWithContentsOfFile:prefPath][@"LiquidGlassTabBarHighlightsEnabled"] isEqual:@NO],@"关闭时恢复原始本地 false");
-    Check([XGlassSetEnabled(root,@"account_A-12345",YES)[@"ok"] boolValue],@"关闭后可再次开启四项配置");
+    for(NSString *key in extensionKeys)Check(!raw[key],@"关闭删除原本不存在的扩展覆盖");
+    Check([XGlassSetEnabled(root,@"account_A-12345",YES)[@"ok"] boolValue],@"关闭后可再次开启八项配置");
+    Check([[NSDictionary dictionaryWithContentsOfFile:prefPath][@"LiquidGlassTabBarHighlightsEnabled"] isEqual:@YES],@"明确关闭后重新开启初始化高光");
     NSString *aliasRoot=[root hasPrefix:@"/var/"]?[@"/private" stringByAppendingString:root]:root;
     Check(![aliasRoot isEqual:aliasRoot.stringByStandardizingPath],@"回归夹具具有真实的 Foundation 路径别名");
     setenv("X_GLASS_FIXTURE",aliasRoot.UTF8String,1);
@@ -221,6 +264,29 @@ int main(int argc,char **argv){@autoreleasepool{
     Check([XGlassRestoreOriginal(root,@"account_A-12345")[@"ok"] boolValue],@"旧版备份可直接恢复而无需先开启");
     raw=RawOverrides([NSData dataWithContentsOfFile:a]);
     Check([raw[XGlassNoHighlightsKey] isEqual:@NO] && [raw[XGlassHighlightsSettingKey] isEqual:@YES] && [[NSDictionary dictionaryWithContentsOfFile:prefPath][@"LiquidGlassTabBarHighlightsEnabled"] isEqual:@YES],@"直接恢复不撤销旧版从未管理过的手动高亮配置");
+    // 模拟只管理四项的已发布版本，扩展基线必须来自本次迁移前的配置。
+    NSMutableDictionary *fourKeyRecord=[[NSDictionary dictionaryWithContentsOfFile:aBaseline] mutableCopy];
+    [fourKeyRecord removeObjectForKey:@"extensionsArchive"];
+    NSData *oldHighlightBaseline=fourKeyRecord[@"highlightsArchive"];
+    [fourKeyRecord writeToFile:aBaseline atomically:YES];
+    NSData *fourKeyRecordData=[NSData dataWithContentsOfFile:aBaseline];
+    NSData *currentExtensionBaseline=WithValues([NSData dataWithContentsOfFile:a],nil,@{XGlassQuickComposerKey:@NO,XGlassPostZoomKey:@YES,XGlassJetfuelKey:@NO});
+    [currentExtensionBaseline writeToFile:a atomically:YES];
+    Check([XGlassInspect(root)[@"ok"] boolValue] && [fourKeyRecordData isEqual:[NSData dataWithContentsOfFile:aBaseline]],@"旧四项备份检测不自动迁移");
+    Check([XGlassSetEnabled(root,@"account_A-12345",YES)[@"ok"] boolValue],@"升级四项配置时补齐扩展基线");
+    NSDictionary *extendedRecord=[NSDictionary dictionaryWithContentsOfFile:aBaseline];
+    Check([extendedRecord[@"archive"] isEqual:oldMainBaseline] && [extendedRecord[@"highlightsArchive"] isEqual:oldHighlightBaseline] && [extendedRecord[@"extensionsArchive"] isEqual:currentExtensionBaseline],@"迁移保持旧两批基线并保存第三批首次原值");
+    [WithValues([NSData dataWithContentsOfFile:a],nil,@{@"after.upgrade":@"preserve"}) writeToFile:a atomically:YES];
+    Check([XGlassRestoreOriginal(root,@"account_A-12345")[@"ok"] boolValue],@"升级后按批次恢复八项");
+    raw=RawOverrides([NSData dataWithContentsOfFile:a]);
+    for(NSString *key in extensionKeys)Check([raw[key] isEqual:RawOverrides(currentExtensionBaseline)[key]] || (!raw[key]&&!RawOverrides(currentExtensionBaseline)[key]),@"升级恢复保留各扩展原始存在及布尔状态");
+    Check([raw[@"after.upgrade"] isEqual:@"preserve"],@"升级恢复保留后续其他字段");
+    // 用户直接恢复旧备份时，未管理过的扩展也保持不变。
+    [fourKeyRecord writeToFile:aBaseline atomically:YES];
+    [currentExtensionBaseline writeToFile:a atomically:YES];
+    Check([XGlassRestoreOriginal(root,@"account_A-12345")[@"ok"] boolValue],@"旧四项备份可直接恢复");
+    raw=RawOverrides([NSData dataWithContentsOfFile:a]);
+    for(NSString *key in extensionKeys)Check([raw[key] isEqual:RawOverrides(currentExtensionBaseline)[key]] || (!raw[key]&&!RawOverrides(currentExtensionBaseline)[key]),@"直接恢复不撤销工具此前未管理的扩展");
     NSString *c=[directory stringByAppendingPathComponent:@"app.featureswitches.4.account_C-76543"];
     [Fixture(@"account_C-76543",NO) writeToFile:c atomically:YES];
     currentPrefs=[[NSDictionary dictionaryWithContentsOfFile:prefPath] mutableCopy];currentPrefs[@"currentAccountID"]=@"account_C-76543";[currentPrefs removeObjectForKey:@"LiquidGlassTabBarHighlightsEnabled"];[currentPrefs removeObjectForKey:@"T1LiquidGlassRedesignPersistedGate"];[currentPrefs writeToFile:prefPath atomically:YES];
@@ -238,6 +304,13 @@ int main(int argc,char **argv){@autoreleasepool{
     Check(![XGlassSetEnabled(root,@"account_A-12345",YES)[@"ok"] boolValue],@"备份损坏时停止而不覆盖原记录");
     Check([corrupt isEqual:[NSData dataWithContentsOfFile:aBaseline]] && [validPreferences isEqual:[NSData dataWithContentsOfFile:prefPath]] && [unchangedArchive isEqual:[NSData dataWithContentsOfFile:a]],@"损坏备份与目标文件均保持原样");
     [validBaseline writeToFile:aBaseline atomically:YES];
+    NSMutableDictionary *badExtensionRecord=[[NSDictionary dictionaryWithContentsOfFile:aBaseline] mutableCopy];
+    badExtensionRecord[@"extensionsArchive"]=Fixture(@"another-12345",NO);[badExtensionRecord writeToFile:aBaseline atomically:YES];
+    Check(![XGlassSetEnabled(root,@"account_A-12345",YES)[@"ok"] boolValue],@"跨账号扩展基线阻止修改");
+    Check([validPreferences isEqual:[NSData dataWithContentsOfFile:prefPath]] && [unchangedArchive isEqual:[NSData dataWithContentsOfFile:a]],@"扩展基线错误时账号文件及偏好不变");
+    badExtensionRecord[@"extensionsArchive"]=@"invalid";[badExtensionRecord writeToFile:aBaseline atomically:YES];
+    Check(![XGlassSetEnabled(root,@"account_A-12345",YES)[@"ok"] boolValue],@"拒绝非数据型扩展基线");
+    [validBaseline writeToFile:aBaseline atomically:YES];
     Check([original isEqual:[NSData dataWithContentsOfFile:userBackup]],@"保留用户已有的 se2highlightbak 原始备份");
     Check(![XGlassSetEnabled(root,@"../other",YES)[@"ok"] boolValue],@"拒绝路径型账号");
     for(NSString *invalid in @[
@@ -248,5 +321,5 @@ int main(int argc,char **argv){@autoreleasepool{
     ])Check([XGlassInspect(invalid)[@"message"] isEqual:@"X 数据容器路径无效"],@"继续拒绝容器外路径与路径跳转");
     [fs removeItemAtPath:root error:NULL];
     if(argc==2){NSData *real=[NSData dataWithContentsOfFile:[NSString stringWithUTF8String:argv[1]]];Check([XFeatureArchive patchData:real enabled:YES error:&error]!=nil,@"真实归档结构交叉检查");}
-    printf("XFileTests: %lu checks passed (glass + highlights / account isolation / legacy backups / paired rollback)\n",(unsigned long)checkCount);
+    printf("XFileTests: %lu checks passed (eight switches / official highlights / user preference / three backup generations / paired rollback)\n",(unsigned long)checkCount);
 }return 0;}

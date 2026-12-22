@@ -60,6 +60,9 @@ struct BiliModuleView: View {
         .refreshable { await model.refresh() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                DiagnosticExportButton(request: DiagnosticRequest(app: model.bundle == "com.bilibili.inter" ? .biliInternational : .bili, operationLog: model.log + "\n" + model.error), disabled: model.busy)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button { Task { await model.refresh() } } label: { Image(systemName: "arrow.clockwise") }
                     .disabled(model.busy).accessibilityLabel(GL("重新检测"))
             }

@@ -66,6 +66,9 @@ struct TaobaoModuleView: View {
         .navigationTitle(GL("淘宝")).navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                DiagnosticExportButton(request: DiagnosticRequest(app: .taobao, operationLog: model.log + "\n" + (model.error ?? "")), disabled: model.busy)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button { showLog = true } label: { Image(systemName: "text.alignleft") }.accessibilityLabel(GL("淘宝操作日志"))
             }
             ToolbarItem(placement: .topBarTrailing) {
