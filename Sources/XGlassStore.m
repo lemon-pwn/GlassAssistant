@@ -194,8 +194,8 @@ static NSDictionary *XChange(NSString *container,NSString *account,BOOL enabled,
                 if([original[@"highlightsPreferenceExisted"] boolValue])prefs[XHighlightsPreferenceKey]=original[@"highlightsPreferenceValue"];
                 else [prefs removeObjectForKey:XHighlightsPreferenceKey];
             } else if(firstActiveOperation || ![state[@"enabled"] boolValue] || !prefs[XHighlightsPreferenceKey]) {
-                // 首次开启初始化为 true，补齐已有配置时保留用户在 X 内的选择。
-                prefs[XHighlightsPreferenceKey]=@YES;
+                // 默认只开放官方入口，高光保持关闭；补齐已有配置时保留用户的选择。
+                prefs[XHighlightsPreferenceKey]=@NO;
             }
         }
         NSData *newPrefs=isActive?[NSPropertyListSerialization dataWithPropertyList:prefs format:format options:0 error:&error]:prefData;

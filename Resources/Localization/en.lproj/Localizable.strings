@@ -1141,7 +1141,7 @@
 " · 高光已关闭" = " · Highlight off";
 "已开启这个 X 账号的液态玻璃与官方高光设置" = "Liquid Glass and the highlight setting are configured for this X account";
 "补齐液态玻璃配置" = "Complete Liquid Glass configuration";
-"高光可在 X 的“设置和隐私 → 外观”中调整，助手补齐配置时会保留已记录的高光选择。" = "Manage highlights in X under Settings and privacy → Appearance. Completing the configuration preserves your recorded highlight choice.";
+"Highlight selected tab 默认关闭，可在 X 的“设置和隐私 → 外观”中开启。助手补齐配置时会保留已记录的高光选择。" = "Highlight selected tab is off by default. Enable it in X under Settings and privacy → Appearance. Completing the configuration preserves your recorded highlight choice.";
 "管理七个液态玻璃布尔灰度及原有兼容字符串，包含快捷发帖、回复、缩放、滚动和官方高光入口。仅为当前登录账号同步本地设置；关闭与恢复按字段还原，保留其他配置的后续变化。" = "Manages seven Liquid Glass Boolean flags and the existing compatibility string, including quick posts, replies, zoom, scrolling, and the highlight setting. Local settings are synced for the signed-in account. Disabling and restoring revert managed fields while preserving later changes to other settings.";
 "已适配 X 12.53（Build 29）的七项液态玻璃灰度。实际效果取决于 X 版本与系统支持，官方高光开关可在 X 的外观设置中管理。" = "Includes the seven Liquid Glass flags found in X 12.53 (Build 29). Effects depend on the X version and system support. Manage the highlight switch in X’s Appearance settings.";
 "已在 SE2 · iOS 26.0.1 验证文件方案" = "File configuration verified on SE2 · iOS 26.0.1";

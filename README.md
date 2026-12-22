@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Glass Assistant 2.1.0 (build 35) is an iOS utility for managing Liquid Glass interface settings in supported third-party apps. It is based on [WCDuoGlass](https://github.com/PIE-xu/WCDuoGlass).
+Glass Assistant 2.1.0 (build 36) is an iOS utility for managing Liquid Glass interface settings in supported third-party apps. It is based on [WCDuoGlass](https://github.com/PIE-xu/WCDuoGlass).
 
 Supported apps include QQ, Bilibili (mainland China and international editions), TikTok, Instagram, Facebook, WeChat, X, JD.com, Weibo, and Taobao. Each app module manages its own settings, backups, and restoration. Feature availability and appearance depend on the iOS version, device, and target app.
 

@@ -81,7 +81,7 @@
 - 账号文件位于 `Documents/com.twitter.TFSFeatureSwitches.config/app.featureswitches.4.<账号标识>`，属于 NSKeyedArchiver 归档。
 - 管理该账号 `overrideConfig.values` 中的七个布尔键及原有兼容字符串，保留服务器配置和其他覆盖项。七个布尔项开启时都显式覆盖为 true，包括主开关、`ios_liquid_glass_redesign_quick_composer_enabled`、`ios_liquid_glass_post_zoom_enabled`、`ios_liquid_glass_coverage_scroll_steps_enabled`、`ios_jetfuel_liquid_glass_enabled` 和下面两项官方高光入口条件。
 - 12.53（Build 29）的官方高光入口要求 `ios_liquid_glass_tab_bar_no_highlights_enabled=true` 和 `ios_liquid_glass_tab_bar_highlights_setting_enabled=true`。旧方案第一项为 false 时可强制显示高光，却会隐藏设置入口。当前方案交给本机偏好管理实际高光。
-- 当前登录账号由偏好文件的 `currentAccountID` 确认。只为当前账号更新 `Library/Preferences/com.atebits.Tweetie2.plist` 中的 `T1LiquidGlassRedesignPersistedGate`。首次为当前账号操作、从关闭状态开启或本机偏好缺失时，将 `LiquidGlassTabBarHighlightsEnabled` 初始化为布尔 true；补齐已开启的配置时保留记录过的用户选择。预设其他账号保持整个偏好文件字节不变。
+- 当前登录账号由偏好文件的 `currentAccountID` 确认。只为当前账号更新 `Library/Preferences/com.atebits.Tweetie2.plist` 中的 `T1LiquidGlassRedesignPersistedGate`。首次为当前账号操作、从关闭状态开启或本机偏好缺失时，将 `LiquidGlassTabBarHighlightsEnabled` 初始化为布尔 false，只开放官方入口。用户可以在 X 的“设置和隐私 → 外观”内开启高光；补齐已开启的配置时保留记录过的用户选择。预设其他账号保持整个偏好文件字节不变。
 - `enabled` 保留原有主开关和兼容字符串的判断。`configurationReady` 另外要求七项布尔覆盖及兼容字符串全部就绪。高光入口状态与本机高光开关分别报告，用户在 X 中关闭高光不会误报配置待补齐。刷新只读。
 - 开启、关闭及原始设置恢复独立实现；关闭时将主开关设为 false，并将其他七个目标覆盖和本地高光偏好恢复到修改前的值。恢复按钮还原八个原始覆盖项及对应本地键；原本不存在的键会删除。
 - X 备份独立保存于 `Documents/Backups/X`。主开关与兼容字符串使用 `archive`，高光两项使用 `highlightsArchive`，四项扩展使用 `extensionsArchive`。升级旧备份时，首次手动操作才捕获此前未管理字段的当前归档；检测不迁移。直接恢复旧备份时同样保留此前未管理字段的现值。每次写入前备份、写前检查并发变化、写后回读，第二文件失败则回滚两文件。重复开启配置完整的账号保持归档和偏好字节不变。

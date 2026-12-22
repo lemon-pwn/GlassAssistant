@@ -26,7 +26,7 @@ struct XModuleView: View {
                         .font(.subheadline.weight(.medium))
                     Text(GL("操作前请从后台完全退出 X。为其他账号预设后，切换到该账号，再回助手检查并补齐本地设置，然后重新启动 X。恢复原始设置会保留其他灰度项。"))
                         .font(.footnote).foregroundStyle(.secondary).lineSpacing(4)
-                    Text(GL("高光可在 X 的“设置和隐私 → 外观”中调整，助手补齐配置时会保留已记录的高光选择。"))
+                    Text(GL("Highlight selected tab 默认关闭，可在 X 的“设置和隐私 → 外观”中开启。助手补齐配置时会保留已记录的高光选择。"))
                         .font(.footnote).foregroundStyle(.secondary).lineSpacing(4)
                 }
                 VStack(spacing: 10) {

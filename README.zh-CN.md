@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-Glass Assistant 2.1.0（构建 35）是用于管理第三方应用液态玻璃界面配置的 iOS 工具，基于 [WCDuoGlass](https://github.com/PIE-xu/WCDuoGlass) 开发。
+Glass Assistant 2.1.0（构建 36）是用于管理第三方应用液态玻璃界面配置的 iOS 工具，基于 [WCDuoGlass](https://github.com/PIE-xu/WCDuoGlass) 开发。
 
 支持 QQ、哔哩哔哩国内版与国际版、TikTok、Instagram、Facebook、WeChat、X、京东、微博和淘宝。各模块独立管理配置、备份与恢复。具体可用效果取决于 iOS、设备和目标应用的实现。
 
